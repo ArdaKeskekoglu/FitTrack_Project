@@ -45,8 +45,8 @@ npm --prefix src/frontend run test:ci
 - [Teslim kontrol listesi](docs/07_TESLIM_KONTROL.md)
 
 ## Canlı Erişim
-- Canlı uygulama: henüz belirlenmedi.
-- Health Check: canlı adres + /health (henüz çalışmıyor).
+- **Canlı Uygulama:** https://fittrack-project-2us0.onrender.com
+- **Health Check:** https://fittrack-project-2us0.onrender.com/health (`200 OK` – `status: Healthy`, `database: Healthy`)
 
 ## Kurulum ve Çalıştırma
 Docker Compose ile tek komutta çalıştırmak için:
