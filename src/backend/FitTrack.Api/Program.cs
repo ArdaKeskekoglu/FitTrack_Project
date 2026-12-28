@@ -22,6 +22,7 @@ var app = builder.Build();
 if (!app.Environment.IsEnvironment("Testing"))
 {
     await app.Services.ApplyFitTrackMigrationsAsync(app.Configuration);
+    await app.Services.SeedFitTrackLibraryAsync(app.Configuration);
 }
 
 app.UseExceptionHandler();

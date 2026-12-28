@@ -68,6 +68,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet restore src/backend/FitTrack.sln`, `dotnet ef migrations add InitialSchema ...`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`, `dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive`
   - Yerel sonuç: Toplam **`57` test çalıştırıldı, `57` başarılı, `0` başarısız** (`0` derleme uyarısı).
   - Kapsanan yeni senaryolar (`T13`, `DB-01`, `OPS-01`): `/health` uç noktasının gerçek `DatabaseHealthCheck` (`CanConnectAsync`) ile sağlıklı DB'de `200 OK` (`database: Healthy`), erişilemeyen PostgreSQL'de parola/bağlantı bilgisi sızdırmadan `503 ServiceUnavailable` (`database: Unhealthy`) döndürmesi; ilk PostgreSQL EF Core migration (`InitialSchema`) ve `ConnectionStrings__Test` ile PostgreSQL `MigrateAsync()` akışı.
+- **Faz 3 (Kişi 3) Egzersiz Kütüphanesi API ve Başlangıç Seed Verileri (2026-12-28, dal: `feature/phase-3-exercises-api-seed`):**
+  - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`60` test çalıştırıldı, `60` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`BE-06`, `US-02`, `M03`, `T07`): `ExerciseLibrarySeeder` idempotent seed doğrulaması (5 kategori, 16 ortak egzersiz), `GET /api/categories` ve `GET/POST /api/exercises` yetkisiz erişim reddi (`401`), büyük/küçük harf duyarsız arama + kategori filtresi + boş sonuç (`200 []`) + geçersiz kategori (`400`), `POST /api/exercises` özel egzersiz ekleme (`201`), bilinmeyen kategori (`404`) ve başka kullanıcıdan gizlenme / program oluşturmada sahiplik izolasyonu.
 
 
 ## Bilinen Kısıtlar
