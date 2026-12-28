@@ -145,16 +145,18 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
     );
 
     const drawer = screen.getByRole('dialog', { name: 'Mobil menü' });
-    await user.click(within(drawer).getByRole('link', { name: 'Egzersizler' }));
+    await user.click(
+      within(drawer).getByRole('link', { name: 'İstatistikler' }),
+    );
 
     expect(
       screen.queryByRole('dialog', { name: 'Mobil menü' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Egzersiz Kütüphanesi' }),
+      screen.getByRole('heading', { level: 1, name: 'İstatistikler' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Egzersiz Kütüphanesi ekranı hazırlanıyor'),
+      screen.getByText('İstatistikler ekranı hazırlanıyor'),
     ).toBeInTheDocument();
   });
 });

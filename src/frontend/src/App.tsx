@@ -6,6 +6,7 @@ import { ROUTE_DEFINITIONS, resolveRoute } from '@/app/routes';
 import { useAuth } from '@/app/useAuth';
 import { useNavigation } from '@/app/useNavigation';
 import { AppShell } from '@/components/layout/AppShell';
+import { ExerciseLibraryPage } from '@/pages/ExerciseLibraryPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { RegisterPage } from '@/pages/RegisterPage';
@@ -46,7 +47,11 @@ function ActivePageView() {
 
   return (
     <AppShell>
-      <PlaceholderPage route={route} />
+      {route.path === '/exercises' ? (
+        <ExerciseLibraryPage />
+      ) : (
+        <PlaceholderPage route={route} />
+      )}
     </AppShell>
   );
 }

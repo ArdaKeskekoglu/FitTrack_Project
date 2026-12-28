@@ -1,6 +1,6 @@
 import {
   useCallback,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -48,7 +48,7 @@ export function AuthProvider({
     navigate('/login');
   }, [navigate, updateSession]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     configureApiAuth(
       () => sessionRef.current?.accessToken ?? null,
       handleUnauthorized,
