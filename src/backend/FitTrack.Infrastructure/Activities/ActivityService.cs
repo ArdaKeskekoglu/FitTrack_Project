@@ -103,17 +103,22 @@ public sealed class ActivityService : IActivityService
         ArgumentNullException.ThrowIfNull(request);
         var userId = _currentUser.GetRequiredUserId();
 
+        var now = _timeProvider.GetUtcNow();
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+
         var (activityDate, itemRequests) = ValidateRequestBasics(
+            request.PlanId,
+            includePlanIdValidation: true,
             request.ActivityDate,
+            today,
+            request.Title,
+            request.Notes,
             request.Items);
 
         var snapshotInputs = await BuildItemSnapshotsAsync(
             itemRequests,
             userId,
             cancellationToken);
-
-        var now = _timeProvider.GetUtcNow();
-        var today = DateOnly.FromDateTime(now.UtcDateTime);
 
         var activity = Activity.Create(
             userId,
@@ -187,17 +192,22 @@ public sealed class ActivityService : IActivityService
             throw new ResourceNotFoundException(ActivityNotFoundMessage);
         }
 
+        var now = _timeProvider.GetUtcNow();
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+
         var (activityDate, itemRequests) = ValidateRequestBasics(
+            planId: null,
+            includePlanIdValidation: false,
             request.ActivityDate,
+            today,
+            request.Title,
+            request.Notes,
             request.Items);
 
         var snapshotInputs = await BuildItemSnapshotsAsync(
             itemRequests,
             userId,
             cancellationToken);
-
-        var now = _timeProvider.GetUtcNow();
-        var today = DateOnly.FromDateTime(now.UtcDateTime);
 
         var previousItems = activity.Items.ToArray();
         _dbContext.ActivityItems.RemoveRange(previousItems);
@@ -240,6 +250,7 @@ public sealed class ActivityService : IActivityService
         {
             var planId = activity.PlanId.Value;
             var plan = await _dbContext.Plans
+                .Include(item => item.Program)
                 .SingleOrDefaultAsync(
                     item => item.Id == planId && item.UserId == userId,
                     cancellationToken);
@@ -247,6 +258,10 @@ public sealed class ActivityService : IActivityService
             if (plan is not null && plan.Status == PlanStatus.Completed)
             {
                 plan.ReopenAsPlanned();
+                if (plan.Program?.IsArchived == true)
+                {
+                    plan.Cancel();
+                }
             }
         }
 
@@ -285,14 +300,40 @@ public sealed class ActivityService : IActivityService
     }
 
     private static (DateOnly ActivityDate, IReadOnlyList<ActivityItemRequest> Items) ValidateRequestBasics(
+        Guid? planId,
+        bool includePlanIdValidation,
         DateOnly? activityDate,
+        DateOnly today,
+        string? title,
+        string? notes,
         IReadOnlyList<ActivityItemRequest>? items)
     {
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
 
+        if (includePlanIdValidation && planId.HasValue && planId.Value == Guid.Empty)
+        {
+            errors["planId"] = ["Plan kimliği boş GUID olamaz."];
+        }
+
         if (!activityDate.HasValue || activityDate.Value == default)
         {
             errors["activityDate"] = ["Geçerli bir aktivite tarihi girilmelidir."];
+        }
+        else if (activityDate.Value > today)
+        {
+            errors["activityDate"] = ["Gerçekleşen aktivite tarihi gelecekte olamaz."];
+        }
+
+        var trimmedTitle = title?.Trim() ?? string.Empty;
+        if (trimmedTitle.Length is < 1 or > Activity.MaxTitleLength)
+        {
+            errors["title"] = ["Aktivite başlığı 1 ile 120 karakter arasında olmalıdır."];
+        }
+
+        var trimmedNotes = notes?.Trim() ?? string.Empty;
+        if (trimmedNotes.Length > Activity.MaxNotesLength)
+        {
+            errors["notes"] = ["Aktivite notu en fazla 1000 karakter olabilir."];
         }
 
         if (items is null || items.Count == 0)

@@ -16,6 +16,7 @@
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 5, dal: `feature/phase-5-plans-activities`): `Activity` ve `ActivityItem` domain/EF Core modelleri, `AddActivities` PostgreSQL migration (nullable unique `PlanId` index + `(UserId, ActivityDate)` index), `PlanService`/`PlansController` (`/api/plans`, `/cancel`), `ActivityService`/`ActivitiesController` (`/api/activities`, atomik transaction + `409` çift kayıt engeli + silmede planı `Planned` durumuna döndürme + snapshot) ve `T03`/`T04`/`T09`/`T10`/`T12` testlerinin (`70/70`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 6, dal: `feature/phase-6-stats-api`): `StatsCalculator`, `IStatsService`/`StatsService`, `GET /api/stats?from=&to=` (`StatsController`) tarih aralığı aktivite adedi ve kategori dağılımı API'si ile `T05` birim/entegrasyon testlerinin (`75/75`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 7, dal: `feature/phase-7-deploy-readiness`): Bulut PostgreSQL URI desteği (`PostgreSqlConnectionStringNormalizer` + `DATABASE_URL` yedeği), HTTPS ters vekil (`UseForwardedHeaders`) yapılandırması, `README.md` Render + Neon canlıya alma rehberi ve birim testlerinin (`81/81`) eklenmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 5, dal: `feature/phase-5-api-review-tests`): Kişi 1 ve Kişi 3'ün birleştirilen Faz 5–7 kodlarının API sözleşmesi/sahiplik incelemesi, `ActivityService` içinde arşivlenmiş programa bağlı tamamlanmış aktivite silindiğinde aktif plan canlanmasını önleyen `Cancelled` geçişi ve veritabanı erişimi öncesi ön doğrulama düzeltmesi ile modüller arası entegrasyon testlerinin (`84/84`) geliştirilmesi.
 
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
@@ -121,6 +122,14 @@ Kod yazma ve dosya değiştirme.
 - **Faz:** 5 – Plan ve Kayıt (`feature/phase-5-frontend-calendar-activity`)
 - **Kullanılan prompt:** Faz 5 Takvim ve Aktivite Kaydı (Frontend) görev promptu (`/calendar`, `/activities/new`, plan listeleme/oluşturma/iptal, `Planlı`/`Tamamlandı`/`İptal Edildi` ayrımı, planlı ve bağımsız aktivite kaydı, gelecek tarih ve set/tekrar doğrulaması, çift kayıt `409` ve `400`/`401`/`404` yönetimi, `Vitest` testleri).
 - **Sonuç:** `origin/main` üzerindeki Kişi 3 `PlansController`, `ActivitiesController`, `PlanDtos`, `ActivityDtos`, `Activity` ve `ActivityItem` sözleşmeleri doğrulanarak `plansApi.ts`, `activitiesApi.ts`, `utils/date.ts`, `CreatePlanModal`, `CalendarPage` ve `ActivityLogPage` oluşturuldu; `lint` (`0` hata/`0` uyarı), `build` (`68` modül) ve `test:ci` (`6` dosya, `56/56` başarılı) ilk koşuda doğrulandı.
+
+### 8. Modüller Arası API İncelemesi ve Program-Plan-Aktivite Entegrasyon Test Desteği (`US-04`, `T04`, `T08`, `T09`, `T11`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 5 – Plan ve Kayıt (`feature/phase-5-api-review-tests`)
+- **Kullanılan prompt:** *"Şimdi GitHub'dan son versiyonları al ve kaldığımız yerden devam edelim."*
+- **Sonuç:** `origin/main` üzerindeki Kişi 1 ve Kişi 3 geliştirmeleri çekilip tüm API uç noktaları ve frontend DTO sözleşmeleri çapraz incelendi. İki gerçek uç durum düzeltildi: (1) tamamlanmış aktivite kaydından sonra arşivlenen bir programın bağlı aktivitesi silindiğinde planın arşivli program üzerinde tekrar `Planned` durumuna dönmesi engellenerek `Cancelled` durumuna geçirilmesi sağlandı; (2) `ActivityService` içinde `planId`, gelecek tarih, `title` ve `notes` doğrulamaları veritabanı egzersiz sorgusunun önüne alındı. `CrossModuleProgramPlanActivityReviewTests` ile toplam `84/84` `xUnit` testi doğrulandı.
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
