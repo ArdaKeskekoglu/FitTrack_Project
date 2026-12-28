@@ -37,8 +37,11 @@ public static class DependencyInjection
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
-        var connectionString = configuration.GetConnectionString("Default")
-            ?? configuration.GetConnectionString("Test");
+        var rawConnectionString = configuration.GetConnectionString("Default")
+            ?? configuration.GetConnectionString("Test")
+            ?? configuration["DATABASE_URL"];
+
+        var connectionString = PostgreSqlConnectionStringNormalizer.Normalize(rawConnectionString);
 
         services.AddDbContext<FitTrackDbContext>(options =>
         {
