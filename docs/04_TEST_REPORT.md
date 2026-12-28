@@ -85,6 +85,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`75` test çalıştırıldı, `75` başarılı, `0` başarısız** (`0` derleme uyarısı).
   - Kapsanan yeni senaryolar (`BE-09`, `T05`, `T07`, `T12`, `M07`, `US-08`): İki uç dahil `[from, to]` tarih filtresiyle toplam aktivite adedi, toplam egzersiz öğesi ve `CategorySnapshot` bazlı kategori dağılımı birim ve entegrasyon testleri, boş aralıkta sıfır sonuç, geçersiz aralıkta (`from > to`) `400`, yetkisiz erişimde `401` ve kullanıcılar arası veri izolasyonu.
+- **Faz 7 (Kişi 3) Canlıya Alma Hazırlığı – PostgreSQL URI & Ters Vekil Desteği (2026-12-28, dal: `feature/phase-7-deploy-readiness`):**
+  - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`81` test çalıştırıldı, `81` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`OPS-02`): Standart Npgsql bağlantı dizisi korunumu, bulut `postgresql://` ve `postgres://` URI'larının (`sslmode`, özel port ve URL-encoded parola dahil) dönüştürülmesi ve boş/null bağlantı yönetimi; Render/Neon ters vekil `X-Forwarded-For`/`X-Forwarded-Proto` yapılandırması.
 
 
 ## Bilinen Kısıtlar

@@ -64,4 +64,14 @@ dotnet ef migrations add <MigrationAdi> --project src/backend/FitTrack.Infrastru
 dotnet ef database update --project src/backend/FitTrack.Infrastructure/FitTrack.Infrastructure.csproj --startup-project src/backend/FitTrack.Infrastructure/FitTrack.Infrastructure.csproj
 ```
 - Entegrasyon testleri `ConnectionStrings__Test` tanımlıysa gerçek PostgreSQL veritabanına `MigrateAsync()` uygular; tanımlı değilse yerel hızlı doğrulama için bellek içi SQLite kullanır.
-Üretimde HTTPS ve kalıcı PostgreSQL bağlantısı gerekir; canlı platform ve ücretsiz kaynak limitleri erken doğrulanacaktır.
+
+### Canlıya Alma (Render + Neon / PostgreSQL)
+Uygulama tek `Dockerfile` ile hem React arayüzünü hem ASP.NET Core API'yi aynı HTTPS kök adresinden sunar:
+1. Ücretsiz bir kalıcı PostgreSQL veritabanı oluşturun (ör. Neon veya Render PostgreSQL).
+2. Render üzerinde `New Web Service` → `Docker` → `main` dalını bağlayın (`Free` plan).
+3. Ortam değişkenlerini tanımlayın (`postgresql://...` URI biçimi doğrudan desteklenir):
+   - `ASPNETCORE_HTTP_PORTS=8080`
+   - `PORT=8080`
+   - `ConnectionStrings__Default=<postgresql-baglanti-adresi>` *(veya `DATABASE_URL`)*
+   - `Jwt__Secret=<en-az-32-bayt-rastgele-anahtar>`
+4. Deploy tamamlandığında `/health` adresinin `200 OK` (`database: Healthy`) döndüğünü ve başlangıç egzersizlerinin (`Database:AutoSeed=true`) otomatik yüklendiğini doğrulayın.
