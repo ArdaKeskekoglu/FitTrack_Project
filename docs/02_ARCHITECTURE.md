@@ -122,6 +122,11 @@ Egzersiz kütüphanesi ortak veri ve erişim sözleşmesi (Faz 3'te kesinleştir
 - Ortak DTO şemaları (`FitTrack.Application.Exercises.Models`): `CategoryDto { id, name }`, `ExerciseDto { id, categoryId, categoryName, name, description, isCustom }` (kullanıcı GUID'leri dışarı sızdırılmaz), `ExerciseFilterQuery { search?, categoryId? }`, `CreateCustomExerciseRequest { categoryId, name, description? }`.
 - Ortak sahiplik politikası (`IExerciseAccessPolicy` ve `WhereAccessibleTo(userId)`): Hem egzersiz listeleme (`GET /api/exercises` – Kişi 3) hem de program/aktivite doğrulaması (Faz 4/5) aynı filtreyi kullanır; var olmayan veya başka kullanıcıya ait özel egzersiz ID'si istendiğinde varlık sızdırmamak için aynı `404 Not Found` (`ProblemDetails`) döndürülür.
 
+Program yönetimi DTO ve iş kuralları sözleşmesi (Faz 4'te kesinleştirildi):
+- `GET /api/programs`: Oturum sahibinin aktif (`!IsArchived`) programlarını `ProgramDetailDto[]` (`{ id, name, exercises: [{ exerciseId, categoryId, categoryName, name, isCustom, sortOrder }] }`) biçiminde `sortOrder` (`1..N`) sırasıyla döndürür.
+- `POST /api/programs` (`201 Created`) ve `PUT /api/programs/{id}` (`200 OK`): İstek `{ name, exerciseIds }`. `name` kırpılmış `1–100` karakter olmalı; `exerciseIds` boş olamaz ve aynı egzersiz tekrarlanamaz (`400 Bad Request`). Bilinmeyen veya başkasına ait özel egzersiz `404 Not Found` ile reddedilir.
+- `GET / PUT / DELETE /api/programs/{id}`: Yalnızca program sahibi erişebilir; bulunmayan, arşivlenmiş veya başka kullanıcıya ait programlar `404 Not Found` döndürür. `DELETE /api/programs/{id}` (`204 No Content`) soft-delete (`IsArchived = true`) uygular; programa bağlı bugünkü veya gelecekteki `Planned` durumunda takvim planı varsa `409 Conflict` ile engellenir ve geçmiş plan kayıtları korunur.
+
 ## Mimari Kararlar (ADR)
 ### ADR-01: Katmanlı monolit
 - Bağlam: 3 kişi ve 4–5 hafta; koordinasyon ve deployment basit kalmalı.

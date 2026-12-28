@@ -48,6 +48,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`45` test çalıştırıldı, `45` başarılı, `0` başarısız** (`0` derleme uyarısı, `0` güvenlik açığı).
   - Kapsanan yeni senaryolar: `Category` ve `Exercise` alan doğrulamaları, genel egzersizlerin tüm oturumlu kullanıcılara açık olması, özel egzersizlerin yalnızca sahibine görünmesi (`WhereAccessibleTo`), başka kullanıcıya ait özel egzersiz ID'sinin bilinmeyen ID ile aynı `404` istisnasıyla maskelenmesi ve ilişkisel `DeleteBehavior.Restrict` kategori silme koruması.
+- **Faz 4 Program Yönetimi, Sahiplik ve Arşivleme (2026-12-28, dal: `feature/phase-4-programs`):**
+  - Çalıştırılan komutlar: `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`56` test çalıştırıldı, `56` başarılı, `0` başarısız** (`0` derleme uyarısı, `0` güvenlik açığı).
+  - Kapsanan yeni senaryolar (`T01`, `T02`, `T04`, `T07`, `T08`, `T11`, `US-03`, `US-04`): Boş/uzun program adı reddi (`400` – `T01`), boş/tekrarlanan egzersiz listesi reddi (`400` – `T02`), plan durum geçiş kuralları (`T04`), program oluşturma/güncellemede egzersiz `sortOrder` korunumu, başka kullanıcının programına `GET/PUT/DELETE` erişiminde `404` ve verinin değişmemesi (`T08`), aktif gelecek planı varken arşivlemenin `409 Conflict` döndürmesi ve plan iptali sonrası `IsArchived = true` soft-delete ile geçmiş kayıtların korunması (`T11`).
 
 ## Bilinen Kısıtlar
 Harici spor cihazı, sağlık değerlendirmesi ve otomatik öneri yok. Ücretsiz host kaynakları, migration ve HTTPS erken doğrulanacak. Tarayıcı / mobil uyumluluk manuel smoke test ile kontrol edilecek.

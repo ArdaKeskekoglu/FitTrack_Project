@@ -1,8 +1,10 @@
 using FitTrack.Application.Auth.Interfaces;
 using FitTrack.Application.Exercises.Interfaces;
+using FitTrack.Application.Programs.Interfaces;
 using FitTrack.Infrastructure.Exercises;
 using FitTrack.Infrastructure.Identity;
 using FitTrack.Infrastructure.Persistence;
+using FitTrack.Infrastructure.Programs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -57,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IExerciseAccessPolicy, ExerciseAccessPolicy>();
+        services.AddScoped<IProgramService, ProgramService>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();

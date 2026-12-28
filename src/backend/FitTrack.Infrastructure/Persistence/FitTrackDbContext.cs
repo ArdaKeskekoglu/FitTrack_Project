@@ -1,4 +1,6 @@
 using FitTrack.Domain.Exercises;
+using FitTrack.Domain.Plans;
+using FitTrack.Domain.Programs;
 using FitTrack.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -17,6 +19,12 @@ public sealed class FitTrackDbContext
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Exercise> Exercises => Set<Exercise>();
+
+    public DbSet<TrainingProgram> Programs => Set<TrainingProgram>();
+
+    public DbSet<ProgramExercise> ProgramExercises => Set<ProgramExercise>();
+
+    public DbSet<Plan> Plans => Set<Plan>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
