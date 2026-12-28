@@ -47,3 +47,45 @@ export function formatDisplayDate(isoDate: string): string {
   }
   return `${match[3]}.${match[2]}.${match[1]}`;
 }
+
+export interface WeekDayInfo {
+  iso: string;
+  shortLabel: string;
+  dayNumber: string;
+}
+
+const WEEKDAY_LABELS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+export function getCurrentWeekRange(now: Date = new Date()): {
+  from: string;
+  to: string;
+  days: WeekDayInfo[];
+} {
+  const dayOfWeek = now.getDay();
+  const offsetToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  const monday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + offsetToMonday,
+  );
+
+  const days: WeekDayInfo[] = [];
+  for (let i = 0; i < 7; i += 1) {
+    const current = new Date(
+      monday.getFullYear(),
+      monday.getMonth(),
+      monday.getDate() + i,
+    );
+    days.push({
+      iso: getTodayIsoDate(current),
+      shortLabel: WEEKDAY_LABELS[i] ?? '',
+      dayNumber: String(current.getDate()).padStart(2, '0'),
+    });
+  }
+
+  return {
+    from: days[0]!.iso,
+    to: days[6]!.iso,
+    days,
+  };
+}

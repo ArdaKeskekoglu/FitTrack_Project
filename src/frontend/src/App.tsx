@@ -4,6 +4,7 @@ import type { AuthSession } from '@/app/authContextStore';
 import { NavigationProvider } from '@/app/NavigationContext';
 import {
   ROUTE_DEFINITIONS,
+  matchActivityEditPath,
   matchProgramEditPath,
   resolveRoute,
 } from '@/app/routes';
@@ -12,12 +13,15 @@ import { useNavigation } from '@/app/useNavigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { ActivityLogPage } from '@/pages/ActivityLogPage';
 import { CalendarPage } from '@/pages/CalendarPage';
+import { DashboardPage } from '@/pages/DashboardPage';
 import { ExerciseLibraryPage } from '@/pages/ExerciseLibraryPage';
+import { HistoryPage } from '@/pages/HistoryPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { ProgramFormPage } from '@/pages/ProgramFormPage';
 import { ProgramsPage } from '@/pages/ProgramsPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { StatsPage } from '@/pages/StatsPage';
 
 export interface AppProps {
   initialPath?: string;
@@ -53,10 +57,17 @@ function ActivePageView() {
     ? ROUTE_DEFINITIONS['/']
     : resolveRoute(currentPath);
   const editProgramId = isAuthRoute ? null : matchProgramEditPath(currentPath);
+  const editActivityId = isAuthRoute
+    ? null
+    : matchActivityEditPath(currentPath);
 
   let pageContent = <PlaceholderPage route={route} />;
   if (editProgramId) {
     pageContent = <ProgramFormPage mode="edit" programId={editProgramId} />;
+  } else if (editActivityId) {
+    pageContent = <ActivityLogPage mode="edit" activityId={editActivityId} />;
+  } else if (route.path === '/') {
+    pageContent = <DashboardPage />;
   } else if (route.path === '/exercises') {
     pageContent = <ExerciseLibraryPage />;
   } else if (route.path === '/programs') {
@@ -66,7 +77,11 @@ function ActivePageView() {
   } else if (route.path === '/calendar') {
     pageContent = <CalendarPage />;
   } else if (route.path === '/activities/new') {
-    pageContent = <ActivityLogPage />;
+    pageContent = <ActivityLogPage mode="create" />;
+  } else if (route.path === '/history') {
+    pageContent = <HistoryPage />;
+  } else if (route.path === '/stats') {
+    pageContent = <StatsPage />;
   }
 
   return <AppShell>{pageContent}</AppShell>;

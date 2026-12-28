@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react';
-import { createActivity } from '@/api/activitiesApi';
+import {
+  createActivity,
+  getActivityById,
+  updateActivity,
+} from '@/api/activitiesApi';
 import { ApiError } from '@/api/client';
 import { getCategories, getExercises } from '@/api/exercisesApi';
 import { getPlans } from '@/api/plansApi';
@@ -55,19 +59,30 @@ function isValidOptionalPositiveInt(raw: string): boolean {
   return POSITIVE_INT_PATTERN.test(trimmed);
 }
 
-export function ActivityLogPage() {
+export interface ActivityLogPageProps {
+  mode?: 'create' | 'edit';
+  activityId?: string;
+}
+
+export function ActivityLogPage({
+  mode = 'create',
+  activityId,
+}: ActivityLogPageProps) {
   const { currentPath, navigate } = useNavigation();
   const notesId = useId();
   const today = getTodayIsoDate();
+  const isEditMode = mode === 'edit' && Boolean(activityId);
 
   const planIdParam = useMemo(
-    () => getSearchParams(currentPath).get('planId'),
-    [currentPath],
+    () => (isEditMode ? null : getSearchParams(currentPath).get('planId')),
+    [currentPath, isEditMode],
   );
 
   const [activePlan, setActivePlan] = useState<PlanDto | null>(null);
-  const [isLoadingPlan, setIsLoadingPlan] = useState(Boolean(planIdParam));
-  const [planBlockError, setPlanBlockError] = useState<{
+  const [isLoadingInitial, setIsLoadingInitial] = useState(
+    Boolean(planIdParam || isEditMode),
+  );
+  const [initialBlockError, setInitialBlockError] = useState<{
     title: string;
     message: string;
   } | null>(null);
@@ -102,10 +117,65 @@ export function ActivityLogPage() {
   );
 
   useEffect(() => {
+    if (isEditMode && activityId) {
+      let isCancelled = false;
+
+      const loadExistingActivity = async () => {
+        setIsLoadingInitial(true);
+        setInitialBlockError(null);
+        setSavedTitle(null);
+
+        try {
+          const detail = await getActivityById(activityId);
+          if (!isCancelled) {
+            setActivePlan(null);
+            setActivityDate(detail.activityDate);
+            setTitle(detail.titleSnapshot);
+            setNotes(detail.notes);
+            const sorted = [...detail.items].sort(
+              (a, b) => a.sortOrder - b.sortOrder,
+            );
+            setItems(
+              sorted.map((item) => ({
+                exerciseId: item.exerciseId,
+                name: item.exerciseNameSnapshot,
+                categoryName: item.categorySnapshot,
+                sets: item.sets !== null ? String(item.sets) : '',
+                repetitions:
+                  item.repetitions !== null ? String(item.repetitions) : '',
+              })),
+            );
+          }
+        } catch (error) {
+          if (!isCancelled) {
+            setInitialBlockError({
+              title:
+                error instanceof ApiError && error.status === 404
+                  ? 'Aktivite bulunamadı'
+                  : 'Aktivite yüklenemedi',
+              message:
+                error instanceof ApiError
+                  ? error.detail
+                  : 'Aktivite bilgileri alınamadı.',
+            });
+          }
+        } finally {
+          if (!isCancelled) {
+            setIsLoadingInitial(false);
+          }
+        }
+      };
+
+      void loadExistingActivity();
+      return () => {
+        isCancelled = true;
+      };
+    }
+
     if (!planIdParam) {
       setActivePlan(null);
-      setIsLoadingPlan(false);
-      setPlanBlockError(null);
+      setIsLoadingInitial(false);
+      setInitialBlockError(null);
       setActivityDate(getTodayIsoDate());
       setTitle('');
       setNotes('');
@@ -117,8 +187,8 @@ export function ActivityLogPage() {
     let isCancelled = false;
 
     const loadPlannedContext = async () => {
-      setIsLoadingPlan(true);
-      setPlanBlockError(null);
+      setIsLoadingInitial(true);
+      setInitialBlockError(null);
       setSavedTitle(null);
 
       try {
@@ -129,7 +199,7 @@ export function ActivityLogPage() {
 
         const matchedPlan = plans.find((plan) => plan.id === planIdParam);
         if (!matchedPlan) {
-          setPlanBlockError({
+          setInitialBlockError({
             title: 'Plan bulunamadı',
             message: 'İstenen plan bulunamadı veya erişiminiz yok.',
           });
@@ -137,7 +207,7 @@ export function ActivityLogPage() {
         }
 
         if (matchedPlan.status === 'Completed') {
-          setPlanBlockError({
+          setInitialBlockError({
             title: 'Plan zaten tamamlandı',
             message: 'Aynı plan için ikinci aktivite kaydı oluşturulamaz.',
           });
@@ -145,7 +215,7 @@ export function ActivityLogPage() {
         }
 
         if (matchedPlan.status === 'Cancelled') {
-          setPlanBlockError({
+          setInitialBlockError({
             title: 'Plan iptal edildi',
             message: 'İptal edilmiş plan üzerinden aktivite kaydedilemez.',
           });
@@ -187,7 +257,7 @@ export function ActivityLogPage() {
         }
       } catch (error) {
         if (!isCancelled) {
-          setPlanBlockError({
+          setInitialBlockError({
             title: error instanceof ApiError ? error.title : 'Plan yüklenemedi',
             message:
               error instanceof ApiError
@@ -197,7 +267,7 @@ export function ActivityLogPage() {
         }
       } finally {
         if (!isCancelled) {
-          setIsLoadingPlan(false);
+          setIsLoadingInitial(false);
         }
       }
     };
@@ -207,7 +277,7 @@ export function ActivityLogPage() {
     return () => {
       isCancelled = true;
     };
-  }, [planIdParam]);
+  }, [isEditMode, activityId, planIdParam]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -390,21 +460,32 @@ export function ActivityLogPage() {
     setIsSubmitting(true);
 
     try {
-      const created = await createActivity({
-        planId: activePlan ? activePlan.id : null,
-        activityDate: activityDate.trim(),
-        title: title.trim(),
-        notes: notes.trim() || undefined,
-        items: items.map((item) => ({
-          exerciseId: item.exerciseId,
-          sets: item.sets.trim() ? Number(item.sets.trim()) : null,
-          repetitions: item.repetitions.trim()
-            ? Number(item.repetitions.trim())
-            : null,
-        })),
-      });
+      const normalizedItems = items.map((item) => ({
+        exerciseId: item.exerciseId,
+        sets: item.sets.trim() ? Number(item.sets.trim()) : null,
+        repetitions: item.repetitions.trim()
+          ? Number(item.repetitions.trim())
+          : null,
+      }));
 
-      setSavedTitle(created.titleSnapshot || title.trim());
+      if (isEditMode && activityId) {
+        const updated = await updateActivity(activityId, {
+          activityDate: activityDate.trim(),
+          title: title.trim(),
+          notes: notes.trim() || undefined,
+          items: normalizedItems,
+        });
+        setSavedTitle(updated.titleSnapshot || title.trim());
+      } else {
+        const created = await createActivity({
+          planId: activePlan ? activePlan.id : null,
+          activityDate: activityDate.trim(),
+          title: title.trim(),
+          notes: notes.trim() || undefined,
+          items: normalizedItems,
+        });
+        setSavedTitle(created.titleSnapshot || title.trim());
+      }
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.status === 400 && Object.keys(error.fieldErrors).length > 0) {
@@ -437,32 +518,45 @@ export function ActivityLogPage() {
   };
 
   const isPlannedMode = Boolean(planIdParam);
-  const pageDescription = isPlannedMode
-    ? 'Planlanan aktiviteyi kaydet.'
-    : 'Gerçekleşen aktiviteyi kaydet.';
+  const pageTitle = isEditMode ? 'Aktivite Düzenle' : 'Aktivite Kaydet';
+  const pageDescription = isEditMode
+    ? 'Aktivite kaydını güncelle.'
+    : isPlannedMode
+      ? 'Planlanan aktiviteyi kaydet.'
+      : 'Gerçekleşen aktiviteyi kaydet.';
 
-  if (isLoadingPlan) {
+  if (isLoadingInitial) {
     return (
-      <PageContainer title="Aktivite Kaydet" description={pageDescription}>
-        <LoadingState message="Plan bilgileri yükleniyor..." lines={3} />
+      <PageContainer title={pageTitle} description={pageDescription}>
+        <LoadingState
+          message={
+            isEditMode
+              ? 'Aktivite bilgileri yükleniyor...'
+              : 'Plan bilgileri yükleniyor...'
+          }
+          lines={3}
+        />
       </PageContainer>
     );
   }
 
-  if (planBlockError) {
+  if (initialBlockError) {
     return (
       <PageContainer
-        title="Aktivite Kaydet"
+        title={pageTitle}
         description={pageDescription}
         actions={
-          <Button variant="secondary" onClick={() => navigate('/calendar')}>
-            Takvime Dön
+          <Button
+            variant="secondary"
+            onClick={() => navigate(isEditMode ? '/history' : '/calendar')}
+          >
+            {isEditMode ? 'Geçmişe Dön' : 'Takvime Dön'}
           </Button>
         }
       >
         <ErrorBanner
-          title={planBlockError.title}
-          message={planBlockError.message}
+          title={initialBlockError.title}
+          message={initialBlockError.message}
         />
       </PageContainer>
     );
@@ -470,30 +564,42 @@ export function ActivityLogPage() {
 
   if (savedTitle) {
     return (
-      <PageContainer title="Aktivite Kaydet" description={pageDescription}>
+      <PageContainer title={pageTitle} description={pageDescription}>
         <div className="space-y-4">
           <SuccessBanner
-            title="Aktivite kaydedildi"
-            message={`"${savedTitle}" kaydı oluşturuldu.`}
+            title={isEditMode ? 'Aktivite güncellendi' : 'Aktivite kaydedildi'}
+            message={
+              isEditMode
+                ? `"${savedTitle}" kaydı güncellendi.`
+                : `"${savedTitle}" kaydı oluşturuldu.`
+            }
           />
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" onClick={() => navigate('/calendar')}>
-              Takvime Git
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setSavedTitle(null);
-                setActivePlan(null);
-                setTitle('');
-                setNotes('');
-                setItems([]);
-                setActivityDate(getTodayIsoDate());
-                navigate('/activities/new');
-              }}
-            >
-              Yeni Aktivite
-            </Button>
+            {isEditMode ? (
+              <Button variant="primary" onClick={() => navigate('/history')}>
+                Geçmişe Git
+              </Button>
+            ) : (
+              <>
+                <Button variant="primary" onClick={() => navigate('/calendar')}>
+                  Takvime Git
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSavedTitle(null);
+                    setActivePlan(null);
+                    setTitle('');
+                    setNotes('');
+                    setItems([]);
+                    setActivityDate(getTodayIsoDate());
+                    navigate('/activities/new');
+                  }}
+                >
+                  Yeni Aktivite
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </PageContainer>
@@ -502,11 +608,14 @@ export function ActivityLogPage() {
 
   return (
     <PageContainer
-      title="Aktivite Kaydet"
+      title={pageTitle}
       description={pageDescription}
       actions={
-        <Button variant="secondary" onClick={() => navigate('/calendar')}>
-          Takvime Dön
+        <Button
+          variant="secondary"
+          onClick={() => navigate(isEditMode ? '/history' : '/calendar')}
+        >
+          {isEditMode ? 'Geçmişe Dön' : 'Takvime Dön'}
         </Button>
       }
     >

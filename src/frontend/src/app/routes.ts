@@ -158,6 +158,15 @@ export function matchProgramEditPath(pathname: string): string | null {
   return decodeURIComponent(match[1]);
 }
 
+export function matchActivityEditPath(pathname: string): string | null {
+  const normalized = stripQuery(pathname);
+  const match = /^\/activities\/([^/]+)\/edit$/.exec(normalized);
+  if (!match) {
+    return null;
+  }
+  return decodeURIComponent(match[1]);
+}
+
 export function resolveRoute(pathname: string): RouteDefinition {
   const normalized = stripQuery(pathname);
   if (matchProgramEditPath(normalized)) {
@@ -167,6 +176,15 @@ export function resolveRoute(pathname: string): RouteDefinition {
       title: 'Program Düzenle',
       description: 'Mevcut programı güncelle.',
       targetPhase: 'Faz 4',
+    };
+  }
+  if (matchActivityEditPath(normalized)) {
+    return {
+      path: '/history',
+      label: 'Geçmiş',
+      title: 'Aktivite Düzenle',
+      description: 'Aktivite kaydını güncelle.',
+      targetPhase: 'Faz 6',
     };
   }
   if (normalized in ROUTE_DEFINITIONS) {
