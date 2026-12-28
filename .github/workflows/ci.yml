@@ -27,9 +27,10 @@ jobs:
         with:
           node-version: '22'
       - run: dotnet restore src/backend/FitTrack.sln
+      - run: dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive
       - run: dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore
       - run: dotnet build src/backend/FitTrack.sln --no-restore
-      - run: dotnet test tests/backend/FitTrack.Tests.csproj
+      - run: dotnet test tests/backend/FitTrack.Tests.csproj --no-build --verbosity normal
       - run: npm ci
         working-directory: src/frontend
       - run: npm run lint
