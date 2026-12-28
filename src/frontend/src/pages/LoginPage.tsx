@@ -107,21 +107,21 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Giriş Yap"
-      subtitle="Kişisel antrenman programlarınıza ve geçmiş kayıtlarınıza erişin."
+      subtitle="Hesabınızla oturum açın."
       footer={
         <p>
           Hesabınız yok mu?{' '}
           <a
             href="/register"
             onClick={handleRegisterLinkClick}
-            className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline-offset-4 hover:underline"
+            className="inline-flex min-h-[44px] items-center font-semibold text-brand-700 underline-offset-4 transition-colors duration-ui ease-out hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:shadow-focus-emerald"
           >
             Kayıt Ol
           </a>
         </p>
       }
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {sessionNotice && !formError && (
           <ErrorBanner title="Oturum bilgisi" message={sessionNotice} />
         )}

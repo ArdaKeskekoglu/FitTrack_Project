@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { FORM_CONTROL_CLASSES } from '@/styles/tokens';
 
 export interface FormFieldProps {
   id?: string;
@@ -32,11 +33,11 @@ export function FormField({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={fieldId}
-        className="text-sm font-medium text-slate-800"
+        className="text-sm font-medium text-ink"
       >
         {label}
         {required && (
-          <span aria-hidden="true" className="ml-1 text-red-600">
+          <span aria-hidden="true" className="ml-1 text-red-700">
             *
           </span>
         )}
@@ -48,22 +49,19 @@ export function FormField({
           required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
+          {...inputProps}
           className={[
-            'min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1',
-            error
-              ? 'border-red-500 focus-visible:ring-red-600'
-              : 'border-slate-300 hover:border-slate-400',
+            FORM_CONTROL_CLASSES.input,
+            error ? FORM_CONTROL_CLASSES.error : '',
             inputProps?.className ?? '',
           ]
             .filter(Boolean)
             .join(' ')}
-          {...inputProps}
         />
       )}
 
       {hint && !error && (
-        <p id={hintId} className="text-xs text-slate-500">
+        <p id={hintId} className="text-xs text-ink-muted">
           {hint}
         </p>
       )}

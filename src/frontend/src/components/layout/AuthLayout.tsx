@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BrandMark } from './NavIcons';
 
 export interface AuthLayoutProps {
   title: string;
@@ -14,30 +15,33 @@ export function AuthLayout({
   footer,
 }: AuthLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10 text-slate-900">
-      <main className="w-full max-w-md space-y-6">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-brand-700">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white"
-            >
-              FT
-            </span>
+    <div className="ft-app-bg relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden px-4 py-10 text-ink">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(56,198,187,0.16),transparent_65%)]"
+      />
+
+      <main className="relative z-10 w-full max-w-[420px] space-y-6">
+        <div className="space-y-3 text-center">
+          <div className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight text-brand-700">
+            <BrandMark className="h-10 w-10" />
             <span>FitTrack</span>
           </div>
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">
-            {title}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
+
+          <div>
+            <h1 className="ft-page-title">{title}</h1>
+            <p className="mx-auto mt-1 max-w-xs text-sm text-ink-muted">
+              {subtitle}
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="ft-surface-accent p-6 shadow-surface-hover sm:p-7">
           {children}
         </div>
 
         {footer && (
-          <div className="text-center text-sm text-slate-600">{footer}</div>
+          <div className="text-center text-sm text-ink-muted">{footer}</div>
         )}
       </main>
     </div>

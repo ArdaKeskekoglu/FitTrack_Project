@@ -12,13 +12,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 border border-transparent',
+    'ft-btn-primary border border-[#116F70]/25 text-white hover:brightness-[1.03] active:brightness-95',
   secondary:
-    'bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200 border border-slate-300',
+    'border border-[#D4E8E8] bg-surface text-ink shadow-sm hover:border-[#38C6BB]/70 hover:bg-[#F4F8F8] hover:text-[#116F70] active:bg-[#EAF8F7]',
   danger:
-    'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 border border-transparent',
+    'border border-transparent bg-[#B42318] text-white shadow-sm hover:bg-[#912018] active:bg-[#7A1B14]',
   ghost:
-    'bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 border border-transparent',
+    'border border-transparent bg-transparent text-ink hover:bg-[#EAF8F7] hover:text-[#116F70] active:bg-[#D5EFE7]',
 };
 
 export function Button({
@@ -40,9 +40,9 @@ export function Button({
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={[
-        'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2',
-        'disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-ui ease-out',
+        'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-100',
+        'disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100',
         VARIANT_CLASSES[variant],
         fullWidth ? 'w-full' : '',
         className,

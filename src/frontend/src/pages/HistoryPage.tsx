@@ -8,9 +8,11 @@ import { ApiError } from '@/api/client';
 import type { ActivityDto } from '@/api/types';
 import { useNavigation } from '@/app/useNavigation';
 import { DateRangeFilter } from '@/components/domain/DateRangeFilter';
+import { NavRouteIcon } from '@/components/layout/NavIcons';
 import { PageContainer } from '@/components/layout/PageContainer';
 import {
   Button,
+  Card,
   ConfirmDialog,
   EmptyState,
   ErrorBanner,
@@ -19,6 +21,17 @@ import {
   SuccessBanner,
 } from '@/components/ui';
 import { formatDisplayDate } from '@/utils/date';
+
+function getUniqueCategories(activity: ActivityDto): string | null {
+  const unique = Array.from(
+    new Set(
+      activity.items
+        .map((item) => item.categorySnapshot.trim())
+        .filter(Boolean),
+    ),
+  );
+  return unique.length > 0 ? unique.join(', ') : null;
+}
 
 export function HistoryPage() {
   const { navigate } = useNavigation();
@@ -162,7 +175,8 @@ export function HistoryPage() {
       description="Geçmiş kayıtlarını incele, düzenle veya sil."
       actions={
         <Button variant="primary" onClick={() => navigate('/activities/new')}>
-          Aktivite Kaydet
+          <NavRouteIcon path="/activities/new" className="h-4 w-4" />
+          <span>Aktivite Kaydet</span>
         </Button>
       }
     >
@@ -197,10 +211,11 @@ export function HistoryPage() {
           />
         ) : activities.length === 0 ? (
           <EmptyState
+            icon={<NavRouteIcon path="/history" className="h-5 w-5" />}
             title="Aktivite bulunamadı"
             description={
               hasActiveFilter
-                ? 'Seçili tarih aralığında kayıt yok.'
+                ? 'Seçili aralıkta kayıt yok.'
                 : 'Henüz kayıtlı aktivite yok.'
             }
             action={
@@ -219,132 +234,149 @@ export function HistoryPage() {
             }
           />
         ) : (
-          <ul aria-label="Aktivite geçmişi" className="space-y-4">
-            {activities.map((activity) => {
-              const isExpanded = expandedId === activity.id;
-              const detailed = detailById[activity.id] ?? activity;
-              const sortedItems = [...detailed.items].sort(
-                (a, b) => a.sortOrder - b.sortOrder,
-              );
+          <Card padding="none" className="overflow-hidden">
+            <ul
+              aria-label="Aktivite geçmişi"
+              className="divide-y divide-sage-100"
+            >
+              {activities.map((activity) => {
+                const isExpanded = expandedId === activity.id;
+                const detailed = detailById[activity.id] ?? activity;
+                const sortedItems = [...detailed.items].sort(
+                  (a, b) => a.sortOrder - b.sortOrder,
+                );
+                const categorySummary = getUniqueCategories(detailed);
 
-              return (
-                <li
-                  key={activity.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5"
-                >
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-base font-semibold text-slate-900">
-                          {activity.titleSnapshot}
-                        </h2>
-                        <StatusBadge
-                          variant="neutral"
-                          label={`${activity.items.length} egzersiz`}
-                        />
-                        {activity.planId && (
-                          <StatusBadge variant="planned" label="Planlı" />
+                return (
+                  <li
+                    key={activity.id}
+                    className="px-4 py-3.5 transition-colors duration-ui ease-out hover:bg-ivory-50/55 sm:px-5"
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="truncate text-sm font-semibold tracking-tight text-ink sm:text-base">
+                            {activity.titleSnapshot}
+                          </h2>
+                          <StatusBadge
+                            variant="neutral"
+                            label={`${activity.items.length} egzersiz`}
+                          />
+                          {activity.planId && (
+                            <StatusBadge variant="planned" label="Planlı" />
+                          )}
+                        </div>
+                        <p className="truncate text-xs text-ink-muted">
+                          <span className="tabular-nums">
+                            {formatDisplayDate(activity.activityDate)}
+                          </span>
+                          {categorySummary && (
+                            <>
+                              {' · '}
+                              <span>{categorySummary}</span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                        <Button
+                          variant="secondary"
+                          onClick={() => void handleToggleDetails(activity)}
+                        >
+                          {isExpanded ? 'Gizle' : 'Detay'}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() =>
+                            navigate(
+                              `/activities/${encodeURIComponent(activity.id)}/edit`,
+                            )
+                          }
+                          className="border-brand-600/45 bg-brand-50/75 text-brand-700 hover:border-brand-600 hover:bg-brand-50"
+                        >
+                          Düzenle
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            setActionError(null);
+                            setDeleteTarget(activity);
+                          }}
+                          className="text-ink-muted hover:bg-red-50 hover:text-red-800"
+                        >
+                          Sil
+                        </Button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="mt-3.5 space-y-2.5 rounded-xl border border-sage-100 bg-ivory-50/75 p-3.5">
+                        {loadingDetailId === activity.id ? (
+                          <LoadingState
+                            message="Detay yükleniyor..."
+                            lines={2}
+                          />
+                        ) : detailError ? (
+                          <ErrorBanner
+                            title="Detay alınamadı"
+                            message={detailError}
+                          />
+                        ) : (
+                          <>
+                            {detailed.notes && (
+                              <p className="text-sm text-ink-muted">
+                                <span className="font-medium text-ink">
+                                  Not:{' '}
+                                </span>
+                                {detailed.notes}
+                              </p>
+                            )}
+
+                            <ol className="divide-y divide-sage-100 overflow-hidden rounded-xl border border-sage-100 bg-surface text-sm">
+                              {sortedItems.map((item, idx) => (
+                                <li
+                                  key={item.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                                >
+                                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ivory-100 text-[11px] font-semibold tabular-nums text-brand-700">
+                                      {idx + 1}.
+                                    </span>
+                                    <span className="font-medium text-ink">
+                                      {item.exerciseNameSnapshot}
+                                    </span>
+                                    <span className="text-xs text-ink-muted">
+                                      {item.categorySnapshot}
+                                    </span>
+                                  </div>
+                                  {(item.sets !== null ||
+                                    item.repetitions !== null) && (
+                                    <span className="shrink-0 text-xs font-medium tabular-nums text-brand-700">
+                                      {item.sets !== null
+                                        ? `${item.sets} set`
+                                        : ''}
+                                      {item.sets !== null &&
+                                      item.repetitions !== null
+                                        ? ' · '
+                                        : ''}
+                                      {item.repetitions !== null
+                                        ? `${item.repetitions} tekrar`
+                                        : ''}
+                                    </span>
+                                  )}
+                                </li>
+                              ))}
+                            </ol>
+                          </>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500">
-                        {formatDisplayDate(activity.activityDate)} (
-                        {activity.activityDate})
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                      <Button
-                        variant="secondary"
-                        onClick={() => void handleToggleDetails(activity)}
-                      >
-                        {isExpanded ? 'Gizle' : 'Detay'}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          navigate(
-                            `/activities/${encodeURIComponent(activity.id)}/edit`,
-                          )
-                        }
-                      >
-                        Düzenle
-                      </Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-                          setActionError(null);
-                          setDeleteTarget(activity);
-                        }}
-                      >
-                        Sil
-                      </Button>
-                    </div>
-                  </div>
-
-                  {isExpanded && (
-                    <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
-                      {loadingDetailId === activity.id ? (
-                        <LoadingState message="Detay yükleniyor..." lines={2} />
-                      ) : detailError ? (
-                        <ErrorBanner
-                          title="Detay alınamadı"
-                          message={detailError}
-                        />
-                      ) : (
-                        <>
-                          {detailed.notes && (
-                            <p className="text-sm text-slate-700">
-                              <span className="font-medium text-slate-900">
-                                Not:{' '}
-                              </span>
-                              {detailed.notes}
-                            </p>
-                          )}
-
-                          <ol className="space-y-1.5 text-sm text-slate-700">
-                            {sortedItems.map((item, idx) => (
-                              <li
-                                key={item.id}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"
-                              >
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-xs font-semibold text-slate-500">
-                                    {idx + 1}.
-                                  </span>
-                                  <span className="font-medium text-slate-900">
-                                    {item.exerciseNameSnapshot}
-                                  </span>
-                                  <StatusBadge
-                                    variant="neutral"
-                                    label={item.categorySnapshot}
-                                  />
-                                </div>
-                                {(item.sets !== null ||
-                                  item.repetitions !== null) && (
-                                  <span className="text-xs text-slate-600">
-                                    {item.sets !== null
-                                      ? `${item.sets} set`
-                                      : ''}
-                                    {item.sets !== null &&
-                                    item.repetitions !== null
-                                      ? ' · '
-                                      : ''}
-                                    {item.repetitions !== null
-                                      ? `${item.repetitions} tekrar`
-                                      : ''}
-                                  </span>
-                                )}
-                              </li>
-                            ))}
-                          </ol>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         )}
       </div>
 

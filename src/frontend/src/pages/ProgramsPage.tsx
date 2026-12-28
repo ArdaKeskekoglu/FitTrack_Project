@@ -3,6 +3,7 @@ import { ApiError } from '@/api/client';
 import { archiveProgram, getPrograms } from '@/api/programsApi';
 import type { ProgramDetailDto } from '@/api/types';
 import { useNavigation } from '@/app/useNavigation';
+import { NavRouteIcon } from '@/components/layout/NavIcons';
 import { PageContainer } from '@/components/layout/PageContainer';
 import {
   Button,
@@ -133,7 +134,8 @@ export function ProgramsPage() {
       description="Aktif antrenman programlarını yönet."
       actions={
         <Button variant="primary" onClick={() => navigate('/programs/new')}>
-          Program Oluştur
+          <NavRouteIcon path="/programs/new" className="h-4 w-4" />
+          <span>Program Oluştur</span>
         </Button>
       }
     >
@@ -150,7 +152,7 @@ export function ProgramsPage() {
           (actionError.showCalendarLink ? (
             <div
               role="alert"
-              className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-red-950 shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <p className="text-sm font-semibold">{actionError.title}</p>
@@ -161,7 +163,7 @@ export function ProgramsPage() {
               <a
                 href="/calendar"
                 onClick={handleCalendarLinkClick}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-900 hover:bg-red-100"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-red-300 bg-surface px-4 py-2 text-sm font-medium text-red-900 transition-colors duration-ui ease-out hover:bg-red-100/70 focus-visible:outline-none focus-visible:shadow-focus-emerald"
               >
                 Takvime Git
               </a>
@@ -195,7 +197,7 @@ export function ProgramsPage() {
             }
           />
         ) : (
-          <ul className="space-y-4">
+          <ul className="space-y-3.5">
             {programs.map((program) => {
               const sortedExercises = [...program.exercises].sort(
                 (a, b) => a.sortOrder - b.sortOrder,
@@ -204,40 +206,17 @@ export function ProgramsPage() {
               return (
                 <li
                   key={program.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5"
+                  className="ft-surface-interactive p-5"
                 >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-base font-semibold text-slate-900">
-                          {program.name}
-                        </h2>
-                        <StatusBadge
-                          variant="neutral"
-                          label={`${sortedExercises.length} egzersiz`}
-                        />
-                      </div>
-
-                      <ol
-                        aria-label={`${program.name} egzersizleri`}
-                        className="space-y-1.5 text-sm text-slate-700"
-                      >
-                        {sortedExercises.map((exercise, index) => (
-                          <li
-                            key={exercise.exerciseId}
-                            className="flex flex-wrap items-center gap-2"
-                          >
-                            <span className="w-5 text-xs font-semibold text-slate-500">
-                              {index + 1}.
-                            </span>
-                            <span>{exercise.name}</span>
-                            <StatusBadge
-                              variant="neutral"
-                              label={exercise.categoryName}
-                            />
-                          </li>
-                        ))}
-                      </ol>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                      <h2 className="truncate text-base font-semibold tracking-tight text-ink">
+                        {program.name}
+                      </h2>
+                      <StatusBadge
+                        variant="neutral"
+                        label={`${sortedExercises.length} egzersiz`}
+                      />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
@@ -248,6 +227,7 @@ export function ProgramsPage() {
                             `/programs/${encodeURIComponent(program.id)}/edit`,
                           )
                         }
+                        className="border-brand-600/45 bg-brand-50/75 text-brand-700 hover:border-brand-600 hover:bg-brand-50"
                       >
                         Düzenle
                       </Button>
@@ -259,19 +239,48 @@ export function ProgramsPage() {
                           )
                         }
                       >
-                        Takvime Ekle
+                        <NavRouteIcon
+                          path="/calendar"
+                          className="h-4 w-4 text-brand-600"
+                        />
+                        <span>Takvime Ekle</span>
                       </Button>
                       <Button
-                        variant="danger"
+                        variant="ghost"
                         onClick={() => {
                           setActionError(null);
                           setArchiveTarget(program);
                         }}
+                        className="text-ink-muted hover:bg-red-50 hover:text-red-800"
                       >
                         Arşivle
                       </Button>
                     </div>
                   </div>
+
+                  <ol
+                    aria-label={`${program.name} egzersizleri`}
+                    className="mt-3.5 grid grid-cols-1 gap-2 border-t border-sage-100 pt-3 sm:grid-cols-2"
+                  >
+                    {sortedExercises.map((exercise, index) => (
+                      <li
+                        key={exercise.exerciseId}
+                        className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-sage-100/90 bg-ivory-50/65 px-3 py-2 text-sm"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold tabular-nums text-brand-700 ring-1 ring-sage-200">
+                            {index + 1}.
+                          </span>
+                          <span className="truncate font-medium text-ink">
+                            {exercise.name}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs text-ink-muted">
+                          {exercise.categoryName}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
                 </li>
               );
             })}

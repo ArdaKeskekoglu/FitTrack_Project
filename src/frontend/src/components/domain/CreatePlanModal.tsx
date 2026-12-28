@@ -12,6 +12,7 @@ import {
   Modal,
 } from '@/components/ui';
 import { getTodayIsoDate, isValidIsoDate } from '@/utils/date';
+import { FORM_CONTROL_CLASSES } from '@/styles/tokens';
 
 type PlanFormField = 'programId' | 'plannedDate';
 
@@ -157,12 +158,11 @@ export function CreatePlanModal({
                 }
               }}
               className={[
-                'min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1',
-                fieldErrors.programId
-                  ? 'border-red-500 focus-visible:ring-red-600'
-                  : 'border-slate-300 hover:border-slate-400',
-              ].join(' ')}
+                FORM_CONTROL_CLASSES.select,
+                fieldErrors.programId ? FORM_CONTROL_CLASSES.error : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               <option value="">Seçin</option>
               {programs.map((program) => (
