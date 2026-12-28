@@ -1,11 +1,12 @@
 # Yapay Zeka Kullanım ve Hata Günlüğü
 
 ## Kullanılan YZ Araçları
-- **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 0, dal: `feature/phase-0-prep`): Proje dokümanları ve ders ödev isterlerinin analizi, rol paylaşımının belgelere işlenmesi ve yerel ortam araç kontrolü.
+- **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 0, dal: `feature/phase-0-prep`, PR #1): Proje dokümanları ve ders ödev isterlerinin analizi, rol paylaşımının belgelere işlenmesi ve yerel ortam araç kontrolü.
 - **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 0 – Proje Hazırlığı, dal: `feature/phase-0-ui-ux-log`, PR #2): **FitTrack Frontend UI/UX ve Kullanıcı Akışları** — PRD ve mimariye uygun frontend ekranlarının, kullanıcı akışlarının ve ortak bileşenlerin belirlenmesi (11 ekran grubu, navigasyon yapısı, kullanıcı akışları, Loading/Empty/Error/Success/Validation durumları, mobil/masaüstü düzeni ve ortak bileşenler). Beş maddelik düzeltme için takip promptu sonrasında tasarım PRD kapsamına uygun şekilde netleştirildi; kod değişikliği yapılmadı.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 1, dal: `feature/phase-1-backend-skeleton`, PR #3): Katmanlı `.NET 10` backend çözüm iskeleti (`FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, token tabanlı `ICurrentUser` sahiplik sözleşmesi, `/health` uç noktası ve `xUnit` birim/entegrasyon testlerinin geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 2, dal: `feature/phase-2-auth-identity`, PR #4): `ASP.NET Core Identity` (`ApplicationUser`, `FitTrackDbContext`) parola hashleme, kısa ömürlü `JWT` kimlik doğrulama, `POST /api/auth/register`, `POST /api/auth/login`, `GET/PATCH /api/me` uç noktaları ve `T06`/`T07` birim/entegrasyon testlerinin geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 3, dal: `feature/phase-3-exercise-access-contract`, PR #5): `Category` ve `Exercise` ortak domain/EF Core veri sözleşmesi, genel ve özel egzersiz sahiplik görünürlük politikası (`IExerciseAccessPolicy`, `WhereAccessibleTo`) ve çapraz kullanıcı izolasyon testlerinin geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 4, dal: `feature/phase-4-programs`): `TrainingProgram`, `ProgramExercise` ve ortak `Plan` domain/EF Core modelleri, `/api/programs` CRUD + soft-delete arşivleme + bağlı gelecek planı (`409 Conflict`) iş kuralları ve `T01`, `T02`, `T04`, `T08`, `T11` birim/entegrasyon testlerinin geliştirilmesi.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
@@ -88,10 +89,16 @@ Kod yazma ve dosya değiştirme.
 - **Faz:** 3 – Kütüphane (`feature/phase-3-exercise-access-contract`, PR #5)
 - **Sonuç:** Genel (`OwnerId == null`) ve özel (`OwnerId == userId`) egzersiz erişim kuralları, `DeleteBehavior.Restrict` yabancı anahtar bütünlüğü ve başka kullanıcıya ait özel egzersiz ID'lerinde bilgi sızdırmayan `404` maskelemesi birim ve entegrasyon testleriyle (`45/45`) doğrulandı.
 
+### 5. Kişisel Antrenman Programları CRUD, Sahiplik İzolasyonu ve Arşivleme (`US-03`, `US-04`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 4 – Programlar (`feature/phase-4-programs`)
+- **Sonuç:** `GET/POST /api/programs` ve `GET/PUT/DELETE /api/programs/{id}` uç noktaları, bileşik anahtarlı `ProgramExercises` sıralama (`SortOrder`) uzlaştırması, başka kullanıcı erişiminde veri değişmeme garantisi (`T08`) ve aktif gelecek plan iptal edilene kadar `409 Conflict` arşivleme koruması (`T11`) dahil toplam `56/56` `xUnit` testiyle doğrulandı.
+
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
-1. US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.
-2. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
-3. Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
+1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
+2. Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
