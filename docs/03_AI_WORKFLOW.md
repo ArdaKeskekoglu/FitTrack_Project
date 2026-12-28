@@ -18,6 +18,8 @@
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 7, dal: `feature/phase-7-deploy-readiness`): Bulut PostgreSQL URI desteği (`PostgreSqlConnectionStringNormalizer` + `DATABASE_URL` yedeği), HTTPS ters vekil (`UseForwardedHeaders`) yapılandırması, `README.md` Render + Neon canlıya alma rehberi ve birim testlerinin (`81/81`) eklenmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 5, dal: `feature/phase-5-api-review-tests`): Kişi 1 ve Kişi 3'ün birleştirilen Faz 5–7 kodlarının API sözleşmesi/sahiplik incelemesi, `ActivityService` içinde arşivlenmiş programa bağlı tamamlanmış aktivite silindiğinde aktif plan canlanmasını önleyen `Cancelled` geçişi ve veritabanı erişimi öncesi ön doğrulama düzeltmesi ile modüller arası entegrasyon testlerinin (`84/84`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 6, dal: `feature/phase-6-authz-negative-regression`): JWT algoritma sabitlemesi (`ValidAlgorithms = [HmacSha256]`), `403 ProblemDetails` hata kodu eşlemesi ve tüm korunan 19 API uç noktası genelinde yetkisiz erişim (`401`), sahte JWT vektörleri, sahte `userId`/`ownerId` enjeksiyonu, IDOR varlık maskelemesi (`404`) ve sınır değer negatif regresyon test paketinin (`107/107`) geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 7, dal: `feature/phase-7-backend-security-ci`): HTTP güvenlik başlıkları (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `/api` ve `/health` için `Cache-Control: no-store`), `/api/auth/*` için yapılandırılabilir hız sınırlama (`AddRateLimiter` → `429 ProblemDetails` + `Retry-After`), Kestrel sunucu başlığı gizleme ve gövde sınırı (`256 KB`), `Directory.Build.props` (`TreatWarningsAsErrors`, `NuGetAudit`) + `ci.yml` backend güvenlik kapısı ve entegrasyon testlerinin (`110/110`) geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 8, dal: `feature/phase-8-docs-submission`): `README.md`, `docs/02_ARCHITECTURE.md` (`ADR-05` ve kesinleşen API/güvenlik kuralları), `docs/04_TEST_REPORT.md`, `docs/07_TESLIM_KONTROL.md` ve `SUBMISSION.json` teslim öncesi denetimi ile zorunlu depo yapısı / `docs/01–04` başlıkları / `SUBMISSION.json` şema sözleşmesini otomatik koruyan `SubmissionAndDocsContractTests` (`113/113`) birim testlerinin eklenmesi.
 
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
@@ -140,6 +142,22 @@ Kod yazma ve dosya değiştirme.
 - **Kullanılan prompt:** *"geçelim"* (Faz 5 dalını pushlayıp Faz 6 yetki ve negatif regresyon görevine geçiş onayı)
 - **Sonuç:** `TokenValidationParameters.ValidAlgorithms` yalnızca `HS256` kabul edecek şekilde sertleştirildi, `ProblemDetailsSetup` içine `403` `forbidden` eşlemesi eklendi ve `AuthorizationAndNegativeRegressionTests` ile 19 korunan uç noktanın tamamında token'sız erişim (`401`), 9 farklı bozuk/algoritma-şaşırtmalı (`alg:none`, `HS384`, yanlış `iss`/`aud`/anahtar, geçersiz `sub`) JWT saldırı vektörü, tüm yazma uç noktalarında istemci `userId`/`ownerId` enjeksiyonunun yok sayılması, IDOR denemelerinde var olmayan kayıtla birebir aynı `404` `detail` yanıtının dönmesi ve sınır uzunluk/bozuk JSON negatif vakaları toplam `107/107` geçen `xUnit` testiyle doğrulandı.
 
+### 10. Backend Güvenlik Sertleştirmesi, `RateLimiter` ve Backend CI Kalite Kapıları (`OPS-02`, `BE-01`, `BE-05`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 7 – Kalite ve Canlı (`feature/phase-7-backend-security-ci`)
+- **Kullanılan prompt:** *"devam et geri kalan fazları da tamamla"*
+- **Sonuç:** Üçüncü parti paket eklemeden yerleşik `.NET 10` bileşenleriyle `ApiSecurityExtensions` ve `SecurityOptions` oluşturuldu; tüm API ve sağlık yanıtlarına güvenlik HTTP başlıkları ve `Cache-Control: no-store` eklendi; `AuthController` üzerinde sabit pencereli hız sınırlama (`429 Too Many Requests` `ProblemDetails` + `Retry-After`) devreye alındı; `Directory.Build.props` içinde `TreatWarningsAsErrors=true` ve `NuGetAudit=true` (`all`/`low`) ile `ci.yml` güvenlik denetimi etkinleştirildi ve `110/110` `xUnit` testi doğrulandı.
+
+### 11. Teslim Öncesi Dokümantasyon Denetimi, `ADR-05` ve `SUBMISSION.json` Otomatik Sözleşme Testleri
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 8 – Teslim (`feature/phase-8-docs-submission`)
+- **Kullanılan prompt:** *"devam et geri kalan fazları da tamamla"*
+- **Sonuç:** Ödev `.ipynb` kılavuzundaki zorunlu kök dosyalar, `docs/01–04` başlıkları, Mermaid diyagramları, `ADR-01`..`ADR-05` kararları ve `SUBMISSION.json` alanları denetlendi; eski Faz 0 taslak notları güncel gerçek durumla hizalandı; öğrenci numaraları ve henüz yayınlanmamış canlı/video bağlantıları uydurulmadan boş korundu ve `SubmissionAndDocsContractTests` ile otomatik değerlendirme hattı uyumluluğu CI güvencesine alındı (`113/113` başarılı).
+
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
 2. Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
@@ -201,3 +219,11 @@ Kod yazma ve dosya değiştirme.
 - **Hatanın tespiti ve kanıtı:** `dotnet test` çalıştırıldığında `Activities_ValidateFutureDate_SupportDateRangeHistory_AndIsolateOwnership_T03_T12` testi `PUT /api/activities/{id}` çağrısında `500 InternalServerError` döndürdü (`69/70` başarılı, `1` başarısız). İstemci tarafından atanmış boş olmayan `Guid` birincil anahtara sahip yeni çocuk varlıkları EF Core'un `Added` yerine `Modified` olarak işaretlemesi nedeniyle `UPDATE` satır sayısı `0` dönüp eşzamanlılık istisnası üretti.
 - **İnsan müdahalesi veya düzeltme:** `activity.Update(...)` sonrasında `_dbContext.ActivityItems.AddRange(activity.Items)` açıkça çağrılarak yeni alt öğelerin `Added` durumunda izlenmesi sağlandı.
 - **Tekrar testi ve gerçek sonuç:** `dotnet build` (`0 Uyarı, 0 Hata`), `dotnet format --verify-no-changes --no-restore` ve `dotnet test` (`70/70` başarılı) doğrulandı.
+
+### 8. Faz 7 Güvenlik Sızıntı Testinde `TestErrorsController` Rota ve `ApplicationPart` Kaydı Eksikliği
+- **Tarih / kişi / araç:** 2026-12-28 / Yusuf Arda Kaya (Kişi 2) / Antigravity
+- **İlgili Faz ve Dal:** Faz 7 – Backend CI ve Güvenlik (`BE-05`), `feature/phase-7-backend-security-ci`
+- **Prompt ve YZ çıktısının özeti:** `SecurityHardeningIntegrationTests.ErrorResponses_NeverExposeConfiguredJwtSecretOrPasswords` testi yazılırken `500` beklenmeyen hata yanıtında `Jwt:Secret` sızmadığını doğrulamak için `/api/test-errors/unhandled` rotasına istek gönderildi ve test derlemesinin MVC `ApplicationPart` kaydı eklenmedi.
+- **Hatanın tespiti ve kanıtı:** `dotnet test tests/backend/FitTrack.Tests.csproj --no-build` çalıştırıldığında `109/110` test geçti, ancak `ErrorResponses_NeverExposeConfiguredJwtSecretOrPasswords` testi `Expected: InternalServerError, Actual: NotFound` ile başarısız oldu (`TestErrorsController` rotasındaki alt çizgili `api/_test-errors` öneki ve test derlemesi `AddApplicationPart` kaydının eksik olduğu tespit edildi).
+- **İnsan müdahalesi veya düzeltme:** `TestErrorsController.cs` incelenerek özel test fabrikasına `services.AddControllers().AddApplicationPart(typeof(TestErrorsController).Assembly)` eklendi ve istek yolu gerçek `/api/_test-errors/unhandled` rotasına düzeltildi.
+- **Tekrar testi ve gerçek sonuç:** `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore` (`0 Uyarı, 0 Hata`) ve `dotnet test tests/backend/FitTrack.Tests.csproj --no-build` çalıştırıldı; `110/110` testin tamamı geçti.

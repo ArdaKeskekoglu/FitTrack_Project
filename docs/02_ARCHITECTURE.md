@@ -18,10 +18,10 @@ flowchart LR
 Katmanlar: API (controller, auth, DTO, hata yönetimi), Application (kullanım senaryoları), Domain (iş kuralları), Infrastructure (EF Core, migration, seed, loglama). Tek deploy birimi ve ortak API sözleşmesi; mikroservis yok.
 
 Backend çözüm projeleri (`src/backend/FitTrack.sln`):
-- `FitTrack.Domain`: Saf iş kuralları ve alan istisnaları (`DomainValidationException`, `UnauthorizedDomainException`, `ResourceNotFoundException`, `ResourceConflictException`).
-- `FitTrack.Application`: Kullanım senaryoları, ortak DI kaydı ve token tabanlı sahiplik sözleşmesi (`ICurrentUser`).
-- `FitTrack.Infrastructure`: Sağlık kontrolleri (`AddHealthChecks`) ve EF Core / PostgreSQL veri erişim kayıt noktası.
-- `FitTrack.Api`: ASP.NET Core Web API, `GlobalExceptionHandler` ile RFC 9110 `ProblemDetails` (`errorCode`, `traceId`) yanıt standardı, `/health` uç noktası ve `wwwroot` statik dosya sunumu.
+- `FitTrack.Domain`: Saf varlıklar (`Category`, `Exercise`, `TrainingProgram`, `ProgramExercise`, `Plan`, `Activity`, `ActivityItem`), iş kuralları ve alan istisnaları (`DomainValidationException`, `UnauthorizedDomainException`, `ResourceNotFoundException`, `ResourceConflictException`).
+- `FitTrack.Application`: Kullanım senaryosu arayüzleri, DTO şemaları, `StatsCalculator`, girdi doğrulayıcılar ve token tabanlı sahiplik sözleşmesi (`ICurrentUser`).
+- `FitTrack.Infrastructure`: `FitTrackDbContext` (`ASP.NET Core Identity` + EF Core PostgreSQL migration'ları), `ExerciseLibrarySeeder`, `JwtSigningKeyProvider`/`JwtTokenGenerator` (`HS256` sabitli), uygulama servisleri, `PostgreSqlConnectionStringNormalizer` ve `DatabaseHealthCheck`.
+- `FitTrack.Api`: ASP.NET Core Web API controller'ları, `GlobalExceptionHandler` ile RFC 9110 `ProblemDetails` (`errorCode`, `traceId`) yanıt standardı, `ApiSecurityExtensions` (HTTP güvenlik başlıkları, `Cache-Control: no-store`, `/api/auth/*` hız sınırlama `429`), `/health` uç noktası ve `wwwroot` statik dosya sunumu.
 
 ## Veritabanı Şeması (ERD)
 ```mermaid
@@ -139,6 +139,11 @@ Plan ve aktivite kaydı DTO ve iş kuralları sözleşmesi (Kişi 3 – Faz 5'te
 İstatistikler DTO sözleşmesi (Kişi 3 – Faz 6'da kesinleştirildi):
 - `GET /api/stats?from=&to=` (`200 OK`, `[Authorize]`): Oturum sahibinin iki uç dahil `[from, to]` tarih aralığındaki kayıtlarından `{ from, to, totalActivities, totalExerciseItems, categoryDistribution: [{ categoryName, exerciseItemCount, activityCount }] }` özetini döndürür (`from > to` için `400`). Kategori dağılımı `ActivityItem.CategorySnapshot` alanından hesaplanır; kalori, kilo, hedef veya seri metriği içermez.
 
+API güvenlik sertleştirmesi sözleşmesi (Kişi 2 – Faz 6/7'de kesinleştirildi):
+- JWT doğrulaması yalnızca `HS256` (`ValidAlgorithms = [HmacSha256]`) algoritmasını, yapılandırılmış `Issuer`/`Audience` değerlerini ve geçerli GUID `sub` claim'ini kabul eder; istemci gövdesiyle gönderilen `userId`/`ownerId` alanları yok sayılır.
+- `POST /api/auth/register` ve `POST /api/auth/login` uç noktalarında istemci IP'si başına yapılandırılabilir sabit pencereli hız sınırlama (`Security:AuthPermitLimit`, varsayılan `15 / 60 sn`) uygulanır; sınır aşıldığında `429 Too Many Requests` (`ProblemDetails`, `errorCode = "rate_limit_exceeded"`, `Retry-After`) döner.
+- Tüm yanıtlara `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` ve `/api/*` ile `/health` yollarında `Cache-Control: no-store` başlıkları eklenir; Kestrel `Server` başlığı gizlenir ve istek gövdesi boyutu `256 KB` ile sınırlandırılır.
+
 ## Mimari Kararlar (ADR)
 ### ADR-01: Katmanlı monolit
 - Bağlam: 3 kişi ve 4–5 hafta; koordinasyon ve deployment basit kalmalı.
@@ -156,9 +161,13 @@ Plan ve aktivite kaydı DTO ve iş kuralları sözleşmesi (Kişi 3 – Faz 5'te
 - Bağlam: Kişisel verilerin ayrılması ve parola güvenliği.
 - Karar: Identity parola hash'i; kısa ömürlü JWT, sunucuda sahiplik filtresi.
 - Gerekçe: Hazır kimlik altyapısı; yetki kontrolü her API işleminde uygulanabilir. Token'lar URL, log veya repo içinde saklanmaz.
+### ADR-05: API güvenlik sertleştirmesi, IDOR varlık maskelemesi ve hız sınırlama
+- Bağlam: Herkese açık bulut ortamında kimlik doğrulama uç noktalarının kaba kuvvet denemelerine ve çok kullanıcılı verinin IDOR taramalarına karşı korunması.
+- Karar: Üçüncü parti kütüphane eklemeden yerleşik ASP.NET Core `RateLimiter` (`429 ProblemDetails`), `HS256` algoritma sabitlemesi, güvenlik HTTP başlıkları (`nosniff`, `DENY`, `no-store`) ve başka kullanıcıya ait kaynaklarda var olmayan GUID ile özdeş `404 ProblemDetails` maskelemesi uygulanır.
+- Gerekçe: Ek bağımlılık riski oluşturmadan kimlik sızdırma, önbellek sızıntısı, clickjacking ve kayıt varlığı çıkarımı (enumeration) risklerini azaltır.
 
-## Frontend UI/UX Tasarımı ve Kullanıcı Akışları (Faz 0)
-> **Durum Notu:** Bu bölüm Faz 0 (Proje Hazırlığı) kapsamındaki onaylı ön yüz tasarımını belgeler. Henüz frontend kaynak kodu veya bağımlılık kurulumu yapılmamıştır; uygulama geliştirme Faz 1 itibarıyla başlayacaktır. Tasarım yalnızca `docs/01_PRD.md` içindeki MVP modüllerini (`M01`–`M07`) ve kullanıcı hikâyelerini (`US-01`–`US-08`) kapsar; kapsam dışı özellik (kalori, kilo, vücut analizi, sağlık tavsiyesi, otomatik egzersiz önerisi, günlük hedef baskısı, seri/puan veya yönetici paneli) içermez.
+## Frontend UI/UX Tasarımı ve Kullanıcı Akışları (Faz 0–5)
+> **Durum Notu:** Bu bölüm Faz 0'da onaylanan ve `src/frontend/` altında Faz 1–5 itibarıyla kodlanan ön yüz tasarımını belgeler. Tasarım yalnızca `docs/01_PRD.md` içindeki MVP modüllerini (`M01`–`M07`) ve kullanıcı hikâyelerini (`US-01`–`US-08`) kapsar; kapsam dışı özellik (kalori, kilo, vücut analizi, sağlık tavsiyesi, otomatik egzersiz önerisi, günlük hedef baskısı, seri/puan veya yönetici paneli) içermez.
 
 ### MVP Ekran Listesi ve Rotalar
 Uygulama 2 genel (oturumsuz) ve 9 korumalı (oturum gerektiren) olmak üzere toplam 11 mantıksal ekrandan oluşur:
@@ -264,9 +273,8 @@ flowchart TD
 | İstatistikler (`/stats`) | Özet ve dağılım iskeleti | Seçili aralıkta kayıt yoksa sıfır veri / boş durum mesajı | Hata bandı + "Tekrar Dene" | Kayıt adedi ve kategori dağılımı listelenir | `from` <= `to` tarih kontrolü |
 | Profil (`/profile`) | Profil iskeleti; kaydetme kilidi | — | `400`: doğrulama hatası; `401`: oturum sona erdi | Görünen ad güncellenir ve menüye yansır | `displayName` kırpılmış `1–100` karakter |
 
-### Planlanan Tekrarlanabilir UI Bileşenleri
-*(Aşağıdaki bileşenler Faz 1–6 geliştirme aşamaları için planlanmıştır; henüz kodlanmamıştır.)*
-- **Temel Arayüz Bileşenleri (planlanan konum: `src/frontend/src/components/ui/`):**
+### Ortak Tekrarlanabilir UI Bileşenleri
+- **Temel Arayüz Bileşenleri (`src/frontend/src/components/ui/`):**
   - `AppShell` / `Navigation` (masaüstü yan menü + mobil üst çubuk, sabit alt çubuk ve açılır çekmece)
   - `Button` (varyantlar ve çift tıklamayı engelleyen `isLoading` durumu)
   - `FormField` (`Input`, `Select`, `Textarea`, `DateInput` + alan altı hata mesajı desteği)
@@ -279,8 +287,8 @@ flowchart TD
   - `PlanCard` (Dashboard ve Takvim için ortak plan kartı)
   - `ActivitySummaryCard` (Dashboard ve Geçmiş için ortak aktivite özet kartı)
 
-### Backend Ekibiyle (Kişi 3 – Faz 3/5) Netleştirilecek Açık API Konuları
-Kişi 2 (Faz 1–4) kapsamındaki kayıt/giriş token akışı, kimlik/profil/egzersiz/program alan sınırları, `ValidationProblemDetails` hata biçimi ve `GET /api/programs` düz dizi yanıtı yukarıda kesinleştirilmiştir. Kişi 3 (Faz 3/5) tarafında kalan şu 3 madde ilgili API'ler tamamlanmadan önce netleştirilecektir:
-1. **Aktivite alan sınırları:** `POST/PUT /api/activities` içindeki `title` ve `notes` alanlarının maksimum uzunluk kuralları neler olacak?
-2. **Diğer liste uç noktalarının yanıt biçimi:** `GET /api/exercises`, `GET /api/plans` ve `GET /api/activities` yanıtları `GET /api/programs` gibi düz JSON dizisi mi yoksa sayfalı bir nesne (`items`, `totalCount` vb.) mi olacak?
-3. **Plan ve aktivite tarih kuralları:** Geçmiş tarihe yeni plan eklenmesine ve plan tarihinden farklı bir günde (gelecek olmamak koşuluyla) planlı aktivite kaydedilmesine backend izin veriyor mu?
+### Kesinleştirilen Ek API Kuralları (Faz 3–7)
+Faz 0'da açık bırakılan tüm API sözleşmesi maddeleri backend ve frontend arasında kesinleştirilmiş ve test edilmiştir:
+1. **Aktivite alan sınırları:** `POST/PUT /api/activities` içinde `title` kırpılmış `1–120` karakter (zorunlu), `notes` ise isteğe bağlı `0–1000` karakterdir (`Activity.MaxTitleLength = 120`, `Activity.MaxNotesLength = 1000`).
+2. **Liste uç noktalarının yanıt biçimi:** `GET /api/categories`, `GET /api/exercises`, `GET /api/programs`, `GET /api/plans` ve `GET /api/activities` uç noktalarının tamamı istemci entegrasyonunu sade tutmak üzere düz JSON dizisi (`T[]`) döndürür.
+3. **Plan ve aktivite tarih kuralları:** Takvim planları (`POST /api/plans`) geçmiş, bugün veya gelecek tarihli oluşturulabilir; gerçekleşen aktivite kaydı (`POST/PUT /api/activities`) ise `activityDate <= today` koşulunu sağlamak kaydıyla plan tarihinden farklı bir günde de kaydedilebilir.
