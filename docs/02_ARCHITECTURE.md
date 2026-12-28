@@ -136,6 +136,9 @@ Plan ve aktivite kaydı DTO ve iş kuralları sözleşmesi (Kişi 3 – Faz 5'te
 - `POST /api/activities` (`201 Created`) ve `PUT /api/activities/{id}` (`200 OK`): `title` kırpılmış `1–120` karakter, `notes` isteğe bağlı `0–1000` karakter, `activityDate` gelecekte olamaz (`400`), en az 1 geçerli erişilebilir egzersiz zorunludur, `sets` ve `repetitions` boş bırakılabilir veya pozitif tam sayıdır. Planlı aktivite oluşturulduğunda bağlı plan transaction içinde atomik olarak `Completed` olur; aynı plan için ikinci aktivite veya iptal edilmiş plan `409 Conflict` ile engellenir (nullable unique `PlanId` index + transaction).
 - `DELETE /api/activities/{id}` (`204 No Content`): Aktiviteyi siler ve bağlı `Completed` plan varsa transaction içinde tekrar `Planned` durumuna döndürür.
 
+İstatistikler DTO sözleşmesi (Kişi 3 – Faz 6'da kesinleştirildi):
+- `GET /api/stats?from=&to=` (`200 OK`, `[Authorize]`): Oturum sahibinin iki uç dahil `[from, to]` tarih aralığındaki kayıtlarından `{ from, to, totalActivities, totalExerciseItems, categoryDistribution: [{ categoryName, exerciseItemCount, activityCount }] }` özetini döndürür (`from > to` için `400`). Kategori dağılımı `ActivityItem.CategorySnapshot` alanından hesaplanır; kalori, kilo, hedef veya seri metriği içermez.
+
 ## Mimari Kararlar (ADR)
 ### ADR-01: Katmanlı monolit
 - Bağlam: 3 kişi ve 4–5 hafta; koordinasyon ve deployment basit kalmalı.

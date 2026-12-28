@@ -81,6 +81,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet ef migrations add AddActivities ...`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`70` test çalıştırıldı, `70` başarılı, `0` başarısız** (`0` derleme uyarısı).
   - Kapsanan yeni senaryolar (`BE-07`, `BE-08`, `T03`, `T04`, `T07`, `T09`, `T10`, `T12`, `US-05`, `US-06`, `US-07`): Gelecek tarihe aktivite engeli (`400` – `T03`), isteğe bağlı set/tekrar (`null` veya pozitif tam sayı), program → plan → aktivite uçtan uca akışı ve snapshot kaydı (`T09`), aynı plan için çift aktivite kaydının transaction + unique index ile `409 Conflict` reddi (`T10`), tamamlanmış plan iptal reddi (`409`), bağlı aktivite silinince planın `Planned` durumuna dönmesi, iptal edilmiş planın tamamlanamaması (`409` – `T04`), tarih aralığı filtresi (`from`–`to` iki uç dahil) ve kullanıcı sahiplik izolasyonu (`T12`).
+- **Faz 6 (Kişi 3) İstatistikler API (`GET /api/stats`) ve Kategori Özeti Testleri (2026-12-28, dal: `feature/phase-6-stats-api`):**
+  - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`75` test çalıştırıldı, `75` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`BE-09`, `T05`, `T07`, `T12`, `M07`, `US-08`): İki uç dahil `[from, to]` tarih filtresiyle toplam aktivite adedi, toplam egzersiz öğesi ve `CategorySnapshot` bazlı kategori dağılımı birim ve entegrasyon testleri, boş aralıkta sıfır sonuç, geçersiz aralıkta (`from > to`) `400`, yetkisiz erişimde `401` ve kullanıcılar arası veri izolasyonu.
 
 
 ## Bilinen Kısıtlar
