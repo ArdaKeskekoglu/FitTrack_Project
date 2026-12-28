@@ -77,11 +77,26 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`60` test çalıştırıldı, `60` başarılı, `0` başarısız** (`0` derleme uyarısı).
   - Kapsanan yeni senaryolar (`BE-06`, `US-02`, `M03`, `T07`): `ExerciseLibrarySeeder` idempotent seed doğrulaması (5 kategori, 16 ortak egzersiz), `GET /api/categories` ve `GET/POST /api/exercises` yetkisiz erişim reddi (`401`), büyük/küçük harf duyarsız arama + kategori filtresi + boş sonuç (`200 []`) + geçersiz kategori (`400`), `POST /api/exercises` özel egzersiz ekleme (`201`), bilinmeyen kategori (`404`) ve başka kullanıcıdan gizlenme / program oluşturmada sahiplik izolasyonu.
+
 - **Faz 4 Frontend Program Yönetimi (2026-12-28, dal: `feature/phase-4-frontend-programs`):**
   - Çalıştırılan komutlar: `npm --prefix src/frontend run lint`, `npm --prefix src/frontend run build`, `npm --prefix src/frontend run test:ci`
   - Yerel sonuç: `ESLint` `0` hata/`0` uyarı, `tsc -b && vite build` başarılı (`62` modül, `dist/` üretildi), `Vitest` (`tests/frontend/`) **`5` test dosyası, `46` test çalıştırıldı, `46` başarılı, `0` başarısız** (`UiComponents.test.tsx`: `8`, `AppShell.test.tsx`: `5`, `Auth.test.tsx`: `13`, `Exercises.test.tsx`: `11`, `Programs.test.tsx`: `9`).
   - Kapsanan yeni senaryolar (`US-03`, `US-04`, `M04`, `T14` – `fetch` mock tabanlı frontend davranış testleri): Program listesi (ad, egzersiz sayısı, `sortOrder` sırası, `Düzenle`/`Takvime Ekle`/`Arşivle`, `Bearer` başlığı), boş liste `EmptyState`, program oluşturma (`POST /api/programs`), boş ad / `> 100` karakter / egzersizsiz kayıt engeli, aynı egzersizin tekrar seçilmesinin engellenmesi, egzersiz sıralama (`Yukarı`/`Aşağı`), program düzenleme (`GET`/`PUT /api/programs/{id}`), onaylı arşivleme (`DELETE` `204`), `409` arşivleme çakışmasında programın korunması + Takvim bağlantısı, `404` program bulunamadı hatası, API yüklenme (`LoadingState`) ve hata (`ErrorBanner` + `Tekrar Dene`) durumları.
   - Doğrulanmayan nokta: Bu testler mock `fetch` yanıtlarıyla çalışan frontend davranış testleridir; çalışan gerçek ASP.NET Core API + PostgreSQL ortamına karşı uçtan uca canlı entegrasyon testi ayrıca doğrulanacaktır. `T16` Faz 5–6'da eklenecektir.
+
+- **Faz 5 (Kişi 3) Plan ve Aktivite Kaydı API + `AddActivities` Migration (2026-12-28, dal: `feature/phase-5-plans-activities`):**
+  - Çalıştırılan komutlar: `dotnet ef migrations add AddActivities ...`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`70` test çalıştırıldı, `70` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`BE-07`, `BE-08`, `T03`, `T04`, `T07`, `T09`, `T10`, `T12`, `US-05`, `US-06`, `US-07`): Gelecek tarihe aktivite engeli (`400` – `T03`), isteğe bağlı set/tekrar (`null` veya pozitif tam sayı), program → plan → aktivite uçtan uca akışı ve snapshot kaydı (`T09`), aynı plan için çift aktivite kaydının transaction + unique index ile `409 Conflict` reddi (`T10`), tamamlanmış plan iptal reddi (`409`), bağlı aktivite silinince planın `Planned` durumuna dönmesi, iptal edilmiş planın tamamlanamaması (`409` – `T04`), tarih aralığı filtresi (`from`–`to` iki uç dahil) ve kullanıcı sahiplik izolasyonu (`T12`).
+- **Faz 6 (Kişi 3) İstatistikler API (`GET /api/stats`) ve Kategori Özeti Testleri (2026-12-28, dal: `feature/phase-6-stats-api`):**
+  - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`75` test çalıştırıldı, `75` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`BE-09`, `T05`, `T07`, `T12`, `M07`, `US-08`): İki uç dahil `[from, to]` tarih filtresiyle toplam aktivite adedi, toplam egzersiz öğesi ve `CategorySnapshot` bazlı kategori dağılımı birim ve entegrasyon testleri, boş aralıkta sıfır sonuç, geçersiz aralıkta (`from > to`) `400`, yetkisiz erişimde `401` ve kullanıcılar arası veri izolasyonu.
+- **Faz 7 (Kişi 3) Canlıya Alma Hazırlığı – PostgreSQL URI & Ters Vekil Desteği (2026-12-28, dal: `feature/phase-7-deploy-readiness`):**
+  - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`81` test çalıştırıldı, `81` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`OPS-02`): Standart Npgsql bağlantı dizisi korunumu, bulut `postgresql://` ve `postgres://` URI'larının (`sslmode`, özel port ve URL-encoded parola dahil) dönüştürülmesi ve boş/null bağlantı yönetimi; Render/Neon ters vekil `X-Forwarded-For`/`X-Forwarded-Proto` yapılandırması.
+
 
 
 ## Bilinen Kısıtlar

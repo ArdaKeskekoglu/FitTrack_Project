@@ -10,8 +10,12 @@ public sealed class FitTrackDbContextFactory : IDesignTimeDbContextFactory<FitTr
 
     public FitTrackDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default")
+        var rawConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default")
             ?? Environment.GetEnvironmentVariable("ConnectionStrings__Test")
+            ?? Environment.GetEnvironmentVariable("DATABASE_URL")
+            ?? DesignTimePlaceholderConnection;
+
+        var connectionString = PostgreSqlConnectionStringNormalizer.Normalize(rawConnectionString)
             ?? DesignTimePlaceholderConnection;
 
         var optionsBuilder = new DbContextOptionsBuilder<FitTrackDbContext>();

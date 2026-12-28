@@ -1,10 +1,16 @@
+using FitTrack.Application.Activities.Interfaces;
 using FitTrack.Application.Auth.Interfaces;
 using FitTrack.Application.Exercises.Interfaces;
+using FitTrack.Application.Plans.Interfaces;
 using FitTrack.Application.Programs.Interfaces;
+using FitTrack.Application.Stats.Interfaces;
+using FitTrack.Infrastructure.Activities;
 using FitTrack.Infrastructure.Exercises;
 using FitTrack.Infrastructure.Identity;
 using FitTrack.Infrastructure.Persistence;
+using FitTrack.Infrastructure.Plans;
 using FitTrack.Infrastructure.Programs;
+using FitTrack.Infrastructure.Stats;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -31,8 +37,11 @@ public static class DependencyInjection
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
-        var connectionString = configuration.GetConnectionString("Default")
-            ?? configuration.GetConnectionString("Test");
+        var rawConnectionString = configuration.GetConnectionString("Default")
+            ?? configuration.GetConnectionString("Test")
+            ?? configuration["DATABASE_URL"];
+
+        var connectionString = PostgreSqlConnectionStringNormalizer.Normalize(rawConnectionString);
 
         services.AddDbContext<FitTrackDbContext>(options =>
         {
@@ -61,6 +70,9 @@ public static class DependencyInjection
         services.AddScoped<IExerciseAccessPolicy, ExerciseAccessPolicy>();
         services.AddScoped<IExerciseLibraryService, ExerciseLibraryService>();
         services.AddScoped<IProgramService, ProgramService>();
+        services.AddScoped<IPlanService, PlanService>();
+        services.AddScoped<IActivityService, ActivityService>();
+        services.AddScoped<IStatsService, StatsService>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
