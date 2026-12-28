@@ -144,3 +144,131 @@ Program yönetimi DTO ve iş kuralları sözleşmesi (Faz 4'te kesinleştirildi)
 - Bağlam: Kişisel verilerin ayrılması ve parola güvenliği.
 - Karar: Identity parola hash'i; kısa ömürlü JWT, sunucuda sahiplik filtresi.
 - Gerekçe: Hazır kimlik altyapısı; yetki kontrolü her API işleminde uygulanabilir. Token'lar URL, log veya repo içinde saklanmaz.
+
+## Frontend UI/UX Tasarımı ve Kullanıcı Akışları (Faz 0)
+> **Durum Notu:** Bu bölüm Faz 0 (Proje Hazırlığı) kapsamındaki onaylı ön yüz tasarımını belgeler. Henüz frontend kaynak kodu veya bağımlılık kurulumu yapılmamıştır; uygulama geliştirme Faz 1 itibarıyla başlayacaktır. Tasarım yalnızca `docs/01_PRD.md` içindeki MVP modüllerini (`M01`–`M07`) ve kullanıcı hikâyelerini (`US-01`–`US-08`) kapsar; kapsam dışı özellik (kalori, kilo, vücut analizi, sağlık tavsiyesi, otomatik egzersiz önerisi, günlük hedef baskısı, seri/puan veya yönetici paneli) içermez.
+
+### MVP Ekran Listesi ve Rotalar
+Uygulama 2 genel (oturumsuz) ve 9 korumalı (oturum gerektiren) olmak üzere toplam 11 mantıksal ekrandan oluşur:
+
+| # | Ekran | Rota | Modül / Hikâye | Amaç ve Temel İşlevler | İlgili API |
+|---|---|---|---|---|---|
+| 1 | Giriş | `/login` | M01, US-01 | E-posta ve parola ile oturum açma; kısa ömürlü JWT yalnızca istemci belleğinde tutulur (`localStorage` kullanılmaz). | `POST /api/auth/login` |
+| 2 | Kayıt Ol | `/register` | M01, US-01 | Görünen ad (`displayName`), e-posta ve parola ile yeni kullanıcı hesabı oluşturma; yinelenen e-postada `409` uyarısı. | `POST /api/auth/register` |
+| 3 | Ana Ekran (Dashboard) | `/` | M02, M07, US-08 | Haftalık takvim özeti, kayıtlı programlar, son aktiviteler, kayıt adedi ve kategori dağılımı özeti ile hızlı geçişler. | `GET /api/programs`, `GET /api/plans`, `GET /api/activities`, `GET /api/stats` |
+| 4 | Egzersiz Kütüphanesi | `/exercises` | M03, US-02 | Ortak ve kişisel egzersizleri listeleme, isimle arama, kategori filtresi ve modal üzerinden özel egzersiz ekleme (özel egzersiz düzenleme/silme MVP dışıdır). | `GET /api/categories`, `GET /api/exercises`, `POST /api/exercises` |
+| 5 | Programlarım | `/programs` | M04, US-03, US-04 | Kullanıcının aktif (arşivlenmemiş) programlarını listeleme; "Yeni Program", "Düzenle" ve onaylı **"Arşivle"** (soft-delete) işlemleri. | `GET /api/programs`, `DELETE /api/programs/{id}` |
+| 6 | Program Oluştur / Düzenle | `/programs/new`, `/programs/:id/edit` | M04, US-03, US-04 | Program adı (1–100 karakter) girme, kütüphaneden egzersiz seçme (tekrarlı ekleme engelli) ve egzersiz sırasını (`sortOrder`) düzenleme. | `GET /api/exercises`, `POST /api/programs`, `GET / PUT /api/programs/{id}` |
+| 7 | Takvim ve Planlar | `/calendar` | M06, US-05 | Planları takvim/liste görünümünde inceleme; modal ile yeni plan ekleme (`programId`, `plannedDate`), `Planlı` planı iptal etme ve `Planlı` kayıttan "Aktivite Kaydet" ekranına geçme. Durumlar (`Planlı`, `Tamamlandı`, `İptal Edildi`) açıkça ayrılır. | `GET /api/plans`, `POST /api/plans`, `POST /api/plans/{id}/cancel` |
+| 8 | Aktivite Kaydet / Düzenle | `/activities/new`, `/activities/:id/edit` | M05, M06, US-06, US-07 | Planlı (`?planId=...`) veya bağımsız gerçekleşen aktivite kaydetme/düzenleme: tarih (`YYYY-MM-DD`, gelecek olamaz), başlık, tamamlanan egzersizler, isteğe bağlı pozitif tam sayı set/tekrar ve isteğe bağlı notlar. | `POST /api/activities`, `GET / PUT /api/activities/{id}`, `GET /api/exercises` |
+| 9 | Aktivite Geçmişi | `/history` | M06, US-07 | Tarih aralığı filtresiyle (iki uç dahil) kişisel aktivite geçmişini görüntüleme (arşivlenmiş programlara ait olsa bile snapshot verileri korunur), düzenleme ve onaylı **Sil** işlemi. | `GET /api/activities`, `GET / DELETE /api/activities/{id}` |
+| 10 | İstatistikler | `/stats` | M07, US-08 | Seçili tarih aralığına (`from`–`to`, iki uç dahil) göre toplam aktivite kayıt adedini ve aktivite kategorisi dağılımını sade görünümde listeleme. | `GET /api/stats?from=&to=` |
+| 11 | Profil | `/profile` | M01 | Hesap e-postasını salt-okunur görüntüleme, görünen adı (`displayName`) güncelleme ve çıkış yapma (bellekteki token silinir). | `GET /api/me`, `PATCH /api/me` |
+
+*(Not: "Özel Egzersiz Ekle" ve "Takvime Plan Ekle" formları ayrı rota yerine ilgili ekranlar içinde açılan modal olarak tasarlanmıştır. Kimlik modülünde parola sıfırlama, e-posta doğrulama veya "beni hatırla" bulunmaz.)*
+
+### Navigasyon Yapısı (Masaüstü ve Mobil)
+- **Oturum Koruması:** Oturumsuz kullanıcı korumalı bir rotaya giderse `/login` ekranına yönlendirilir; oturum açıkken `/login` veya `/register` açılırsa `/` (Ana Ekran) açılır. Herhangi bir API isteğinden `401` dönülürse bellekteki token temizlenir ve kullanıcı `/login` ekranına yönlendirilir.
+- **Masaüstü (`>= 768px`):**
+  - Solda sabit **Yan Menü (Sidebar)**: 6 ana bölüm (`Ana Ekran`, `Programlar`, `Egzersizler`, `Takvim`, `Geçmiş`, `İstatistikler`).
+  - Üst çubukta kullanıcı görünen adı üzerinden `Profil` (`/profile`) bağlantısı ve `Çıkış Yap` düğmesi.
+  - Çok sütunlu responsive ızgara düzeni: Dashboard'da haftalık takvim + özet kartlar yan yana; Program Formu'nda solda egzersiz arama/seçim, sağda seçili egzersiz sıralaması; Aktivite Formu'nda yatay satır düzeni.
+- **Mobil (`< 768px` — Tüm MVP Ekranlarına Erişim):**
+  - **Üst Çubuk:** Sayfa başlığı + `Profil` (`/profile`) bağlantısı + `Çıkış Yap` düğmesi + açılır menü (çekmece) düğmesi.
+  - **Sabit Alt Navigasyon Çubuğu (5 öğe):** `Ana Ekran` (`/`), `Programlar` (`/programs`), `Takvim` (`/calendar`), `Geçmiş` (`/history`) ve `Menü` (çekmeceyi açar).
+  - **Açılır Menü / Çekmece:** Alt çubukta doğrudan yer almayan ekranlar dahil tüm hedeflere erişim sağlar: `Egzersiz Kütüphanesi` (`/exercises`), `İstatistikler` (`/stats`), `Profil` (`/profile`), hızlı geçişler (`Program Oluştur` `/programs/new`, `Aktivite Kaydet` `/activities/new`) ve `Çıkış Yap`.
+  - Tek sütunlu dikey düzen, dokunmatik kullanıma uygun buton boyutları (en az `44x44px`), yerel tarih seçici (`type="date"`), set/tekrar için sayısal klavye (`inputMode="numeric"`) ve erişilebilir hata bildirimleri (`role="alert"`).
+
+```mermaid
+flowchart LR
+  LOGIN["Giriş (/login)"] <--> REG["Kayıt (/register)"]
+  LOGIN -->|"Başarılı giriş"| DASH["Ana Ekran (/)"]
+
+  subgraph SHELL["Korumalı Uygulama Kabuğu (Oturum Açık)"]
+    DASH --> EX["Egzersiz Kütüphanesi (/exercises)"]
+    DASH --> PROG["Programlarım (/programs)"]
+    DASH --> CAL["Takvim ve Planlar (/calendar)"]
+    DASH --> HIST["Aktivite Geçmişi (/history)"]
+    DASH --> STATS["İstatistikler (/stats)"]
+    DASH --> PROF["Profil (/profile)"]
+
+    EX --> EX_MOD["Özel Egzersiz Modalı"]
+    PROG --> PROG_FORM["Program Oluştur / Düzenle"]
+    CAL --> CAL_MOD["Plan Ekle Modalı"]
+    CAL -->|"Planlı Aktivite Kaydet"| ACT_FORM["Aktivite Kaydet / Düzenle"]
+    DASH -->|"Bağımsız Aktivite"| ACT_FORM
+    HIST -->|"Düzenle"| ACT_FORM
+  end
+
+  PROF -->|"Çıkış (Token Temizlenir)"| LOGIN
+```
+
+### Kullanıcı Akışları
+
+#### Ana Kullanıcı Akışı (PRD Demo Senaryosu)
+```mermaid
+flowchart TD
+  START(["Uygulamayı Aç"]) --> AUTH_CHK{"Bellekte Geçerli Token Var mı?"}
+  AUTH_CHK -->|"Hayır"| LOGIN["Giriş Ekranı (/login)"]
+  LOGIN -->|"Giriş Başarılı (200)"| DASH["Ana Ekran (/)"]
+  AUTH_CHK -->|"Evet"| DASH
+
+  DASH --> EX["Egzersiz Kütüphanesi (/exercises)"]
+  EX -->|"Ara / Kategori Filtrele / Özel Ekle"| PROG_NEW["Program Oluştur (/programs/new)"]
+  PROG_NEW -->|"Geçersiz Ad / Boş Liste (400)"| PROG_ERR["Doğrulama Hatalarını Göster"]
+  PROG_ERR --> PROG_NEW
+  PROG_NEW -->|"Kaydet (201)"| PROG_LIST["Programlarım (/programs)"]
+
+  PROG_LIST --> CAL["Takvim ve Planlar (/calendar)"]
+  CAL -->|"Plan Ekle (201 - Durum: Planlı)"| ACT_NEW["Aktivite Kaydet (/activities/new?planId=...)"]
+
+  ACT_NEW -->|"Gelecek Tarih / Geçersiz Set (400)"| ACT_ERR["Doğrulama Uyarısı Göster"]
+  ACT_ERR --> ACT_NEW
+  ACT_NEW -->|"Çift Plan Kaydı (409)"| ACT_CONF["Çakışma Uyarısı: Plan Zaten Tamamlandı"]
+  ACT_NEW -->|"Kaydet (201 - Plan: Tamamlandı)"| HIST["Aktivite Geçmişi (/history)"]
+
+  HIST --> STATS["İstatistikler (/stats) ve Ana Ekran (/)"]
+```
+
+#### Modül Bazlı Alt Akışlar
+1. **Kayıt Akışı (`/register`):** Kullanıcı görünen ad (`displayName`, `1–100` karakter), e-posta (en fazla 256 karakter) ve parola (`8–128` karakter, en az 1 harf ve 1 rakam) alanlarını doldurup `POST /api/auth/register` isteğini gönderir. Tekrarlanan e-postada `409`, doğrulama hatalarında sunucudan dönen `400 ValidationProblemDetails` (`errors`, `errorCode`, `traceId`) mesajları gösterilir. Başarılı (`201 Created`) yanıt doğrudan `{ accessToken, expiresAtUtc, user }` döndürdüğünden ek giriş isteği gerekmez; token yalnızca belleğe alınır ve `/` ekranına geçilir.
+2. **Giriş ve Çıkış Akışı (`/login` & `/profile`):** `POST /api/auth/login` başarılı (`200 OK`) olduğunda dönen `{ accessToken, expiresAtUtc, user }` yanıtı yalnızca React bellek içi bağlamında (`AuthContext`) saklanır ve `/` ekranına geçilir (`GET /api/me` profil görüntüleme ve yenileme için kullanılır). Yanlış parola veya bulunmayan e-postada aynı `401` mesajı gösterilir. Çıkış işleminde bellekteki token ve oturum verileri silinerek `/login` ekranına dönülür.
+3. **Program Oluşturma, Düzenleme ve Arşivleme Akışı (`/programs`):** Kullanıcı 1–100 karakterlik program adı ve kütüphaneden tekrarlanmayan en az 1 egzersiz seçerek sırasını (`sortOrder`) belirleyip kaydeder (`POST /api/programs` veya `PUT /api/programs/{id}`). Mevcut bir programda **"Arşivle"** seçildiğinde onay penceresi (*"Bu program aktif listenizden kaldırılarak arşivlenir; geçmiş aktivite kayıtlarınız korunur"*) gösterilir ve `DELETE /api/programs/{id}` (`204 No Content`) çağrılır. Programa bağlı bugünkü veya gelecekteki `Planned` durumunda takvim planı varsa sunucu `409 Conflict` döner ve kullanıcıya önce Takvim ekranından bağlı planları iptal etmesi gerektiği bildirilir.
+4. **Takvim ve Planlama Akışı (`/calendar`):** Kullanıcı aktif bir program ve `YYYY-MM-DD` tarihi seçerek plan oluşturur (`POST /api/plans`); plan `Planlı` durumunda listelenir. Yalnızca `Planlı` durumundaki planlarda **"İptal Et"** (`POST /api/plans/{id}/cancel` → `İptal Edildi`) ve **"Aktivite Kaydet"** (`/activities/new?planId={id}`) aksiyonları etkindir. `Tamamlandı` durumundaki plan iptal edilemez; `İptal Edildi` durumundaki plan tamamlanamaz.
+5. **Aktivite Kaydetme, Düzenleme ve Silme Akışı (`/activities/new` & `/history`):** Planlı modda (`?planId=...`) program başlığı ve egzersizleri ön-doldurulur; bağımsız modda kullanıcı başlık ve en az 1 egzersiz seçer. `activityDate` gelecekte olamaz; `sets` ve `repetitions` boş bırakılabilir, girildiyse pozitif tam sayıdır (hedef veya tavsiye değildir). `POST /api/activities` başarılı olduğunda bağlı plan otomatik `Tamamlandı` olur; aynı plan için ikinci kayıt `409` ile engellenir. `/history` ekranında tarih aralığı filtresi (iki uç dahil) ile kişisel kayıtlar listelenir, düzenlenir (`PUT /api/activities/{id}`) veya onaylı silinir (`DELETE /api/activities/{id}`; bağlı plan varsa planın tekrar `Planlı` duruma döneceği onay penceresinde belirtilir).
+
+### Ekran Durum Matrisi (Loading / Empty / Error / Success / Validation)
+| Ekran | Loading | Empty | Error (`ProblemDetails` / `ValidationProblemDetails`) | Success | Validation (İstemci + Sunucu) |
+|---|---|---|---|---|---|
+| Giriş (`/login`) | Buton pasif + spinner | — | `401`: kimlik doğrulama hatası; ağ hatası uyarısı | Bellek içi token ve kullanıcı bilgisi set edilir, `/` açılır | E-posta (≤ 256, geçerli biçim) ve parola boş olamaz |
+| Kayıt (`/register`) | Buton pasif + spinner | — | `409`: yinelenen e-posta; `400`: `errors` alan hataları | `201` ile dönen token ve kullanıcı bilgisi belleğe alınır, `/` açılır | `email` (geçerli, ≤ 256), `displayName` (`1–100`), `password` (`8–128`, en az 1 harf + 1 rakam) |
+| Ana Ekran (`/`) | Bölüm iskeletleri | Program/aktivite yoksa yönlendirici boş durum kartları | Bölüm içi hata bandı + "Tekrar Dene" (`401` → `/login`) | Haftalık takvim, programlar, son aktiviteler ve kategori özeti görünür | — |
+| Egzersiz Kütüphanesi (`/exercises`) | Liste iskeleti; ekleme buton kilidi | Eşleşen sonuç yoksa "Egzersiz bulunamadı" + "Filtreleri Temizle" | Liste/ekleme hatası bandı (`T15`) | Liste/filtre güncellenir; yeni özel egzersiz listeye eklenir | Özel egzersiz eklemede `name` (`1–100`), geçerli `categoryId`, `description` (`0–500`, isteğe bağlı) |
+| Programlarım (`/programs`) | Kart iskeletleri; arşivleme kilidi | "Henüz program oluşturmadınız" + "Yeni Program" | `409`: bugünkü/gelecekteki `Planned` planlar iptal edilmeden arşivlenemez; `404`: program bulunamadı/arşivlenmiş/yetkisiz | Liste (`ProgramDetailDto[]`) görünür; arşivlenen program listeden kalkar | — |
+| Program Formu (`/programs/new`, `:id/edit`) | Egzersiz/program yükleme iskeleti; kaydetme kilidi | Seçili egzersiz yoksa yönlendirici uyarı kutusu | `400`: doğrulama hataları; `404`: bulunamadı/arşivlenmiş/yetkisiz; `409`: çakışma | Kayıt/güncelleme bildirimi ve `/programs` dönüşü | Ad `1–100` karakter; en az 1 egzersiz; tekrarlanan egzersiz engelli (`T14`) |
+| Takvim (`/calendar`) | Liste/takvim iskeleti; işlem kilidi | Seçili dönemde plan yoksa "Planlanmış program yok" + "Plan Ekle" | `400`: geçersiz giriş; `404`: bulunamadı; `409`: geçersiz durum geçişi | Plan `Planlı` eklenir; iptalde `İptal Edildi` olur (`T16`) | Aktif program ve geçerli `YYYY-MM-DD` tarih zorunlu |
+| Aktivite Formu (`/activities/new`, `:id/edit`) | Veri yükleme iskeleti; kaydetme kilidi | Bağımsız kayıtta egzersiz seçilmediyse uyarı alanı | `409`: plana çift kayıt veya iptal edilmiş plan; `404`: bulunamadı | Kayıt/güncelleme bildirimi ve `/history` dönüşü | Tarih zorunlu ve gelecekte olamaz; başlık ve en az 1 egzersiz zorunlu (`title`/`notes` üst sınırları Kişi 3 sözleşmesine göre); set/tekrar boş veya pozitif tam sayı |
+| Geçmiş (`/history`) | Liste iskeleti; silme kilidi | Tarih aralığında kayıt yoksa "Aktivite kaydı yok" + "Filtreyi Sıfırla" | `400`: geçersiz tarih aralığı; `404`: bulunamadı | Yalnızca kullanıcının kayıtları snapshot verileriyle listelenir (`T16`) | `from` tarihi `to` tarihinden büyük olamaz |
+| İstatistikler (`/stats`) | Özet ve dağılım iskeleti | Seçili aralıkta kayıt yoksa sıfır veri / boş durum mesajı | Hata bandı + "Tekrar Dene" | Kayıt adedi ve kategori dağılımı listelenir | `from` <= `to` tarih kontrolü |
+| Profil (`/profile`) | Profil iskeleti; kaydetme kilidi | — | `400`: doğrulama hatası; `401`: oturum sona erdi | Görünen ad güncellenir ve menüye yansır | `displayName` kırpılmış `1–100` karakter |
+
+### Planlanan Tekrarlanabilir UI Bileşenleri
+*(Aşağıdaki bileşenler Faz 1–6 geliştirme aşamaları için planlanmıştır; henüz kodlanmamıştır.)*
+- **Temel Arayüz Bileşenleri (planlanan konum: `src/frontend/src/components/ui/`):**
+  - `AppShell` / `Navigation` (masaüstü yan menü + mobil üst çubuk, sabit alt çubuk ve açılır çekmece)
+  - `Button` (varyantlar ve çift tıklamayı engelleyen `isLoading` durumu)
+  - `FormField` (`Input`, `Select`, `Textarea`, `DateInput` + alan altı hata mesajı desteği)
+  - `StatusBadge` (`Planlı`, `Tamamlandı`, `İptal Edildi` ve kategori etiketleri)
+  - `LoadingState`, `EmptyState`, `ErrorBanner` (`ProblemDetails` / `ValidationProblemDetails` destekli)
+  - `Toast` / `AlertMessage`, `Modal`, `ConfirmDialog` (program arşivleme, plan iptali ve aktivite silme onayları)
+- **Alana Özgü Ortak Bileşenler (planlanan konum: `src/frontend/src/components/domain/`):**
+  - `DateRangeFilter` (Geçmiş ve İstatistikler için ortak `from`–`to` tarih seçici)
+  - `ExerciseSearchPicker` (Egzersiz Kütüphanesi, Program Formu ve Bağımsız Aktivite Formu için ortak arama/kategori seçici)
+  - `PlanCard` (Dashboard ve Takvim için ortak plan kartı)
+  - `ActivitySummaryCard` (Dashboard ve Geçmiş için ortak aktivite özet kartı)
+
+### Backend Ekibiyle (Kişi 3 – Faz 3/5) Netleştirilecek Açık API Konuları
+Kişi 2 (Faz 1–4) kapsamındaki kayıt/giriş token akışı, kimlik/profil/egzersiz/program alan sınırları, `ValidationProblemDetails` hata biçimi ve `GET /api/programs` düz dizi yanıtı yukarıda kesinleştirilmiştir. Kişi 3 (Faz 3/5) tarafında kalan şu 3 madde ilgili API'ler tamamlanmadan önce netleştirilecektir:
+1. **Aktivite alan sınırları:** `POST/PUT /api/activities` içindeki `title` ve `notes` alanlarının maksimum uzunluk kuralları neler olacak?
+2. **Diğer liste uç noktalarının yanıt biçimi:** `GET /api/exercises`, `GET /api/plans` ve `GET /api/activities` yanıtları `GET /api/programs` gibi düz JSON dizisi mi yoksa sayfalı bir nesne (`items`, `totalCount` vb.) mi olacak?
+3. **Plan ve aktivite tarih kuralları:** Geçmiş tarihe yeni plan eklenmesine ve plan tarihinden farklı bir günde (gelecek olmamak koşuluyla) planlı aktivite kaydedilmesine backend izin veriyor mu?
