@@ -1,15 +1,15 @@
 # Hocanın Şartları ve Teslim Kontrolü
 Kaynak: YZ_Destekli_Yazilim_Gelistirme_Proje_Odevi(2).ipynb. Konu/teknoloji serbest, ekip 3–5, süre 4–5 hafta, YZ geliştirme aracı aktif kullanım zorunlu. Son teslim tarihi ve yöntemi duyurulacak. Notebook'ta bahsi geçen Bölüm 8 JSON doğrulayıcısı bulunmuyor.
-- [ ] Public GitHub repo, feature branch, PR ve düzenli gerçek commit geçmişi.
-- [ ] GitHub Issues/Projects görev dağılımı; üç ekip üyesinin katkısı.
-- [ ] Zorunlu kök dosyaları ve docs/01–04 başlıkları eksiksiz.
-- [ ] Mermaid mimari ve ERD, en az iki ADR.
-- [ ] 2–3 gerçek başarılı prompt ve en az bir gerçek YZ hatası/düzeltmesi.
-- [ ] Anlamlı otomatik unit ve entegrasyon testleri, linter.
-- [ ] Docker veya Compose ile tek komut çalıştırma.
-- [ ] Her push ve PR'da çalışan gerçek CI; son koşu yeşil.
-- [ ] Gizli bilgi yok, .env.example var, .env gitignore içinde.
-- [ ] /health ve temel hata loglama.
+- [x] Public GitHub repo, feature branch, PR ve düzenli gerçek commit geçmişi.
+- [x] GitHub Issues/Projects görev dağılımı; üç ekip üyesinin katkısı.
+- [x] Zorunlu kök dosyaları ve docs/01–04 başlıkları eksiksiz.
+- [x] Mermaid mimari ve ERD, en az iki ADR.
+- [x] 2–3 gerçek başarılı prompt ve en az bir gerçek YZ hatası/düzeltmesi.
+- [x] Anlamlı otomatik unit ve entegrasyon testleri, linter.
+- [x] Docker veya Compose ile tek komut çalıştırma.
+- [x] Her push ve PR'da çalışan gerçek CI; son koşu yeşil.
+- [x] Gizli bilgi yok, .env.example var, .env gitignore içinde.
+- [x] /health ve temel hata loglama.
 - [ ] Canlı uygulama başka bilgisayardan HTTPS üzerinden açılır; demo verileri var.
 - [ ] 3–5 dakikalık liste dışı veya herkese açık YouTube videosu.
 - [ ] SUBMISSION.json gerçek linkler ve video zaman damgalarıyla tamamlandı.

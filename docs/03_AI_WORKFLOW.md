@@ -19,6 +19,7 @@
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 5, dal: `feature/phase-5-api-review-tests`): Kişi 1 ve Kişi 3'ün birleştirilen Faz 5–7 kodlarının API sözleşmesi/sahiplik incelemesi, `ActivityService` içinde arşivlenmiş programa bağlı tamamlanmış aktivite silindiğinde aktif plan canlanmasını önleyen `Cancelled` geçişi ve veritabanı erişimi öncesi ön doğrulama düzeltmesi ile modüller arası entegrasyon testlerinin (`84/84`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 6, dal: `feature/phase-6-authz-negative-regression`): JWT algoritma sabitlemesi (`ValidAlgorithms = [HmacSha256]`), `403 ProblemDetails` hata kodu eşlemesi ve tüm korunan 19 API uç noktası genelinde yetkisiz erişim (`401`), sahte JWT vektörleri, sahte `userId`/`ownerId` enjeksiyonu, IDOR varlık maskelemesi (`404`) ve sınır değer negatif regresyon test paketinin (`107/107`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 7, dal: `feature/phase-7-backend-security-ci`): HTTP güvenlik başlıkları (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `/api` ve `/health` için `Cache-Control: no-store`), `/api/auth/*` için yapılandırılabilir hız sınırlama (`AddRateLimiter` → `429 ProblemDetails` + `Retry-After`), Kestrel sunucu başlığı gizleme ve gövde sınırı (`256 KB`), `Directory.Build.props` (`TreatWarningsAsErrors`, `NuGetAudit`) + `ci.yml` backend güvenlik kapısı ve entegrasyon testlerinin (`110/110`) geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 8, dal: `feature/phase-8-docs-submission`): `README.md`, `docs/02_ARCHITECTURE.md` (`ADR-05` ve kesinleşen API/güvenlik kuralları), `docs/04_TEST_REPORT.md`, `docs/07_TESLIM_KONTROL.md` ve `SUBMISSION.json` teslim öncesi denetimi ile zorunlu depo yapısı / `docs/01–04` başlıkları / `SUBMISSION.json` şema sözleşmesini otomatik koruyan `SubmissionAndDocsContractTests` (`113/113`) birim testlerinin eklenmesi.
 
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
@@ -148,6 +149,14 @@ Kod yazma ve dosya değiştirme.
 - **Faz:** 7 – Kalite ve Canlı (`feature/phase-7-backend-security-ci`)
 - **Kullanılan prompt:** *"devam et geri kalan fazları da tamamla"*
 - **Sonuç:** Üçüncü parti paket eklemeden yerleşik `.NET 10` bileşenleriyle `ApiSecurityExtensions` ve `SecurityOptions` oluşturuldu; tüm API ve sağlık yanıtlarına güvenlik HTTP başlıkları ve `Cache-Control: no-store` eklendi; `AuthController` üzerinde sabit pencereli hız sınırlama (`429 Too Many Requests` `ProblemDetails` + `Retry-After`) devreye alındı; `Directory.Build.props` içinde `TreatWarningsAsErrors=true` ve `NuGetAudit=true` (`all`/`low`) ile `ci.yml` güvenlik denetimi etkinleştirildi ve `110/110` `xUnit` testi doğrulandı.
+
+### 11. Teslim Öncesi Dokümantasyon Denetimi, `ADR-05` ve `SUBMISSION.json` Otomatik Sözleşme Testleri
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 8 – Teslim (`feature/phase-8-docs-submission`)
+- **Kullanılan prompt:** *"devam et geri kalan fazları da tamamla"*
+- **Sonuç:** Ödev `.ipynb` kılavuzundaki zorunlu kök dosyalar, `docs/01–04` başlıkları, Mermaid diyagramları, `ADR-01`..`ADR-05` kararları ve `SUBMISSION.json` alanları denetlendi; eski Faz 0 taslak notları güncel gerçek durumla hizalandı; öğrenci numaraları ve henüz yayınlanmamış canlı/video bağlantıları uydurulmadan boş korundu ve `SubmissionAndDocsContractTests` ile otomatik değerlendirme hattı uyumluluğu CI güvencesine alındı (`113/113` başarılı).
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
