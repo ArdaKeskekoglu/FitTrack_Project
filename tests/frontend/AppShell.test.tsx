@@ -17,6 +17,12 @@ const TEST_SESSION: AuthSession = {
 function mockDefaultApi() {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = typeof input === 'string' ? input : input.toString();
+    if (url === '/api/me') {
+      return new Response(JSON.stringify(TEST_SESSION.user), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
     if (url.startsWith('/api/stats')) {
       return new Response(
         JSON.stringify({
@@ -190,8 +196,8 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Profil' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Profil ekranı hazırlanıyor'),
-    ).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Görünen Ad/)).toHaveValue(
+      'Test Kullanıcısı',
+    );
   });
 });

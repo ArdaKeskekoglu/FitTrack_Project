@@ -6,7 +6,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { getCurrentProfile, loginUser, registerUser } from '@/api/authApi';
+import {
+  getCurrentProfile,
+  loginUser,
+  registerUser,
+  updateCurrentProfile,
+} from '@/api/authApi';
 import { configureApiAuth } from '@/api/client';
 import type {
   LoginRequest,
@@ -107,6 +112,21 @@ export function AuthProvider({
     return profile;
   }, [updateSession]);
 
+  const updateProfile = useCallback(
+    async (displayName: string): Promise<UserProfileDto> => {
+      const updated = await updateCurrentProfile({ displayName });
+      const active = sessionRef.current;
+      if (active) {
+        updateSession({
+          ...active,
+          user: updated,
+        });
+      }
+      return updated;
+    },
+    [updateSession],
+  );
+
   const logout = useCallback(() => {
     updateSession(null);
     setSessionNotice(null);
@@ -124,6 +144,7 @@ export function AuthProvider({
       login,
       register,
       refreshProfile,
+      updateProfile,
       logout,
     }),
     [
@@ -133,6 +154,7 @@ export function AuthProvider({
       login,
       register,
       refreshProfile,
+      updateProfile,
       logout,
     ],
   );

@@ -21,6 +21,7 @@ export interface AuthContextValue {
   login: (request: LoginRequest) => Promise<void>;
   register: (request: RegisterRequest) => Promise<void>;
   refreshProfile: () => Promise<UserProfileDto>;
+  updateProfile: (displayName: string) => Promise<UserProfileDto>;
   logout: () => void;
 }
 
