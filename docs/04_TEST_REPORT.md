@@ -77,6 +77,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`60` test çalıştırıldı, `60` başarılı, `0` başarısız** (`0` derleme uyarısı).
   - Kapsanan yeni senaryolar (`BE-06`, `US-02`, `M03`, `T07`): `ExerciseLibrarySeeder` idempotent seed doğrulaması (5 kategori, 16 ortak egzersiz), `GET /api/categories` ve `GET/POST /api/exercises` yetkisiz erişim reddi (`401`), büyük/küçük harf duyarsız arama + kategori filtresi + boş sonuç (`200 []`) + geçersiz kategori (`400`), `POST /api/exercises` özel egzersiz ekleme (`201`), bilinmeyen kategori (`404`) ve başka kullanıcıdan gizlenme / program oluşturmada sahiplik izolasyonu.
+- **Faz 5 (Kişi 3) Plan ve Aktivite Kaydı API + `AddActivities` Migration (2026-12-28, dal: `feature/phase-5-plans-activities`):**
+  - Çalıştırılan komutlar: `dotnet ef migrations add AddActivities ...`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`70` test çalıştırıldı, `70` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan yeni senaryolar (`BE-07`, `BE-08`, `T03`, `T04`, `T07`, `T09`, `T10`, `T12`, `US-05`, `US-06`, `US-07`): Gelecek tarihe aktivite engeli (`400` – `T03`), isteğe bağlı set/tekrar (`null` veya pozitif tam sayı), program → plan → aktivite uçtan uca akışı ve snapshot kaydı (`T09`), aynı plan için çift aktivite kaydının transaction + unique index ile `409 Conflict` reddi (`T10`), tamamlanmış plan iptal reddi (`409`), bağlı aktivite silinince planın `Planned` durumuna dönmesi, iptal edilmiş planın tamamlanamaması (`409` – `T04`), tarih aralığı filtresi (`from`–`to` iki uç dahil) ve kullanıcı sahiplik izolasyonu (`T12`).
 
 
 ## Bilinen Kısıtlar

@@ -22,6 +22,88 @@ namespace FitTrack.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FitTrack.Domain.Activities.Activity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("ActivityDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid?>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TitleSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId")
+                        .IsUnique()
+                        .HasFilter("\"PlanId\" IS NOT NULL");
+
+                    b.HasIndex("UserId", "ActivityDate");
+
+                    b.ToTable("Activities", (string)null);
+                });
+
+            modelBuilder.Entity("FitTrack.Domain.Activities.ActivityItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CategorySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ExerciseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ExerciseNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("Repetitions")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Sets")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("ActivityId", "SortOrder");
+
+                    b.ToTable("ActivityItems", (string)null);
+                });
+
             modelBuilder.Entity("FitTrack.Domain.Exercises.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -358,6 +440,35 @@ namespace FitTrack.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("FitTrack.Domain.Activities.Activity", b =>
+                {
+                    b.HasOne("FitTrack.Domain.Plans.Plan", null)
+                        .WithOne()
+                        .HasForeignKey("FitTrack.Domain.Activities.Activity", "PlanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FitTrack.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FitTrack.Domain.Activities.ActivityItem", b =>
+                {
+                    b.HasOne("FitTrack.Domain.Activities.Activity", null)
+                        .WithMany("Items")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FitTrack.Domain.Exercises.Exercise", null)
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FitTrack.Domain.Exercises.Exercise", b =>
                 {
                     b.HasOne("FitTrack.Domain.Exercises.Category", "Category")
@@ -466,6 +577,11 @@ namespace FitTrack.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FitTrack.Domain.Activities.Activity", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("FitTrack.Domain.Programs.TrainingProgram", b =>
