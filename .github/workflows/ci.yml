@@ -1,0 +1,41 @@
+# Gerçek komutlar; kaynak iskeleti ve testler oluşturulmadan başarısız olur.
+name: CI Pipeline
+on:
+  push:
+  pull_request:
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci_ephemeral_only
+          POSTGRES_DB: fittrack_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U ci -d fittrack_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ConnectionStrings__Test: "Host=localhost;Port=5432;Database=fittrack_test;Username=ci;Password=ci_ephemeral_only"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: dotnet restore src/backend/FitTrack.sln
+      - run: dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore
+      - run: dotnet build src/backend/FitTrack.sln --no-restore
+      - run: dotnet test tests/backend/FitTrack.Tests.csproj
+      - run: npm ci
+        working-directory: src/frontend
+      - run: npm run lint
+        working-directory: src/frontend
+      - run: npm run build
+        working-directory: src/frontend
+      - run: npm run test:ci
+        working-directory: src/frontend
+      - run: docker build -t fittrack-ci .

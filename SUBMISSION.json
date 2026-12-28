@@ -1,0 +1,46 @@
+{
+  "project_name": "FitTrack - Spor ve Antrenman Takip Sistemi",
+  "live_url": "",
+  "health_endpoint": "",
+  "repo_url": "",
+  "ci_run_url": "",
+  "demo_video_url": "",
+  "demo_timestamps": {
+    "live_product_walkthrough": "",
+    "core_logic_and_error_case": "",
+    "ci_cd_and_ai_workflow": ""
+  },
+  "tech_stack": [
+    "React",
+    "TypeScript",
+    "Tailwind CSS",
+    "ASP.NET Core Web API",
+    "Entity Framework Core",
+    "PostgreSQL",
+    "xUnit",
+    "Vitest",
+    "Docker",
+    "GitHub Actions"
+  ],
+  "ai_tools_used": [],
+  "team_members": [
+    {
+      "name": "Yusuf Arda Kaya",
+      "student_id": "",
+      "github_username": "",
+      "role": ""
+    },
+    {
+      "name": "Ömer Berat Kaygısız",
+      "student_id": "",
+      "github_username": "",
+      "role": ""
+    },
+    {
+      "name": "Arda Keşkekoğlu",
+      "student_id": "",
+      "github_username": "",
+      "role": ""
+    }
+  ]
+}

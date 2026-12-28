@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+bin/
+obj/
+TestResults/
+coverage/
+*.log
+.vs/
+.idea/
+repo_bundle.txt
+git_history.txt
+EkipAdi_Teslim.zip
