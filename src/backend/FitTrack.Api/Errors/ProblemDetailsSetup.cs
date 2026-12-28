@@ -19,6 +19,12 @@ public static class ProblemDetailsSetup
                     context.ProblemDetails.Detail ??= "Bu kaynağa erişmek için giriş yapmalısınız.";
                     context.ProblemDetails.Extensions.TryAdd("errorCode", "unauthorized");
                 }
+                else if (context.ProblemDetails.Status == StatusCodes.Status403Forbidden)
+                {
+                    context.ProblemDetails.Title = "Erişim reddedildi";
+                    context.ProblemDetails.Detail ??= "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.";
+                    context.ProblemDetails.Extensions.TryAdd("errorCode", "forbidden");
+                }
                 else if (context.ProblemDetails.Status == StatusCodes.Status404NotFound)
                 {
                     context.ProblemDetails.Title = "Kaynak bulunamadı";
