@@ -105,7 +105,8 @@ describe('Faz 2 Kimlik Doğrulama ve Oturum Yönetimi', () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(jsonResponse(SAMPLE_AUTH_RESPONSE, 200))
-      .mockResolvedValueOnce(jsonResponse(SAMPLE_USER, 200));
+      .mockResolvedValueOnce(jsonResponse(SAMPLE_USER, 200))
+      .mockResolvedValue(jsonResponse([], 200));
 
     render(<App initialPath="/login" />);
 
@@ -118,7 +119,6 @@ describe('Faz 2 Kimlik Doğrulama ve Oturum Yönetimi', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Ömer Berat')).toBeInTheDocument();
 
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/auth/login');
     expect(fetchSpy.mock.calls[1]?.[0]).toBe('/api/me');
 
@@ -165,7 +165,8 @@ describe('Faz 2 Kimlik Doğrulama ve Oturum Yönetimi', () => {
     const user = userEvent.setup();
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(jsonResponse(SAMPLE_AUTH_RESPONSE, 201));
+      .mockResolvedValueOnce(jsonResponse(SAMPLE_AUTH_RESPONSE, 201))
+      .mockResolvedValue(jsonResponse([], 200));
 
     render(<App initialPath="/register" />);
 
@@ -177,7 +178,6 @@ describe('Faz 2 Kimlik Doğrulama ve Oturum Yönetimi', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ana Ekran' }),
     ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/auth/register');
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
@@ -254,7 +254,8 @@ describe('Faz 2 Kimlik Doğrulama ve Oturum Yönetimi', () => {
           }),
       )
       .mockResolvedValueOnce(jsonResponse(SAMPLE_AUTH_RESPONSE, 200))
-      .mockResolvedValueOnce(jsonResponse(SAMPLE_USER, 200));
+      .mockResolvedValueOnce(jsonResponse(SAMPLE_USER, 200))
+      .mockResolvedValue(jsonResponse([], 200));
 
     render(<App initialPath="/login" />);
 
@@ -280,7 +281,12 @@ describe('Faz 2 Kimlik Doğrulama ve Oturum Yönetimi', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ana Ekran' }),
     ).toBeInTheDocument();
-    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(
+      fetchSpy.mock.calls.filter((call) => call[0] === '/api/auth/login'),
+    ).toHaveLength(2);
+    expect(
+      fetchSpy.mock.calls.some((call) => call[0] === '/api/me'),
+    ).toBe(true);
   });
 
   it('oturum yokken korumalı sayfaya erişimi engelleyip /login ekranına yönlendirir', async () => {

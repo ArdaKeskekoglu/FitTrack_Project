@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App';
 import type { AuthSession } from '@/app/authContextStore';
 
@@ -14,22 +14,56 @@ const TEST_SESSION: AuthSession = {
   },
 };
 
+function mockDefaultApi() {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.startsWith('/api/stats')) {
+      return new Response(
+        JSON.stringify({
+          from: null,
+          to: null,
+          totalActivities: 1,
+          totalExerciseItems: 1,
+          categoryDistribution: [
+            { categoryName: 'Kuvvet', exerciseItemCount: 1, activityCount: 1 },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response(JSON.stringify([]), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+}
+
 describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
-  it('oturumlu kullanıcı için uygulamayı ve Ana Ekran yerleşimini başarıyla render eder', () => {
+  beforeEach(() => {
+    mockDefaultApi();
+  });
+
+  it('oturumlu kullanıcı için uygulamayı ve Ana Ekran yerleşimini başarıyla render eder', async () => {
     render(<App initialPath="/" initialSession={TEST_SESSION} />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Ana Ekran' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Haftalık Takvim')).toBeInTheDocument();
     expect(
-      screen.getByText('Kayıtlı Programlar ve Son Aktiviteler'),
+      await screen.findByRole('heading', { level: 2, name: 'Haftalık Takvim' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Kayıtlı Programlar' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Son Aktiviteler' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Test Kullanıcısı')).toBeInTheDocument();
   });
 
-  it('masaüstü ana navigasyonunda tüm MVP bölümlerini ve hızlı erişim bağlantılarını gösterir', () => {
+  it('masaüstü ana navigasyonunda tüm MVP bölümlerini ve hızlı erişim bağlantılarını gösterir', async () => {
     render(<App initialPath="/" initialSession={TEST_SESSION} />);
+    await screen.findByRole('heading', { level: 2, name: 'Haftalık Takvim' });
 
     const desktopNav = screen.getByRole('navigation', {
       name: 'Masaüstü menü',
@@ -58,8 +92,9 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  it('mobil alt navigasyonda 4 ana sayfa bağlantısı ve Menü düğmesi ile toplam 5 öğe sunar', () => {
+  it('mobil alt navigasyonda 4 ana sayfa bağlantısı ve Menü düğmesi ile toplam 5 öğe sunar', async () => {
     render(<App initialPath="/" initialSession={TEST_SESSION} />);
+    await screen.findByRole('heading', { level: 2, name: 'Haftalık Takvim' });
 
     const mobileBottomNav = screen.getByRole('navigation', {
       name: 'Mobil alt navigasyon',
@@ -146,17 +181,17 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
 
     const drawer = screen.getByRole('dialog', { name: 'Mobil menü' });
     await user.click(
-      within(drawer).getByRole('link', { name: 'İstatistikler' }),
+      within(drawer).getByRole('link', { name: 'Profil' }),
     );
 
     expect(
       screen.queryByRole('dialog', { name: 'Mobil menü' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'İstatistikler' }),
+      screen.getByRole('heading', { level: 1, name: 'Profil' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('İstatistikler ekranı hazırlanıyor'),
+      screen.getByText('Profil ekranı hazırlanıyor'),
     ).toBeInTheDocument();
   });
 });

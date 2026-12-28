@@ -12,6 +12,7 @@
 
 - **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 4 – Program Yönetimi Frontend, dal: `feature/phase-4-frontend-programs`): `ProgramsPage` (`/programs`), `ProgramFormPage` (`/programs/new`, `/programs/:id/edit`), `programsApi.ts`, `ConfirmDialog`, dinamik düzenleme rotası, `ExerciseBrowser` yeniden kullanımı, soft-delete arşivleme (`409` Takvim bağlantısı, `404`), `Programs.test.tsx` (`46/46`) ve dokümantasyon güncellemeleri.
 - **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 5 – Takvim ve Aktivite Kaydı Frontend, dal: `feature/phase-5-frontend-calendar-activity`): `CalendarPage` (`/calendar`), `CreatePlanModal`, `ActivityLogPage` (`/activities/new` planlı ve bağımsız kayıt), `plansApi.ts`, `activitiesApi.ts`, `utils/date.ts`, URL query string desteği, `CalendarActivity.test.tsx` (`56/56`) ve dokümantasyon güncellemeleri.
+- **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 6 – Dashboard, Geçmiş, İstatistikler ve Responsive Frontend, dal: `feature/phase-6-frontend-dashboard-history-stats`): `DashboardPage` (`/`), `HistoryPage` (`/history`), `StatsPage` (`/stats`), `ActivityLogPage` düzenleme modu (`/activities/:id/edit`), `statsApi.ts`, `activitiesApi.ts` CRUD tamamlama, `DateRangeFilter`, haftalık takvim yardımcısı, responsive düzen kontrolü, `DashboardHistoryStats.test.tsx` (`64/64`) ve dokümantasyon güncellemeleri.
 
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 5, dal: `feature/phase-5-plans-activities`): `Activity` ve `ActivityItem` domain/EF Core modelleri, `AddActivities` PostgreSQL migration (nullable unique `PlanId` index + `(UserId, ActivityDate)` index), `PlanService`/`PlansController` (`/api/plans`, `/cancel`), `ActivityService`/`ActivitiesController` (`/api/activities`, atomik transaction + `409` çift kayıt engeli + silmede planı `Planned` durumuna döndürme + snapshot) ve `T03`/`T04`/`T09`/`T10`/`T12` testlerinin (`70/70`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 6, dal: `feature/phase-6-stats-api`): `StatsCalculator`, `IStatsService`/`StatsService`, `GET /api/stats?from=&to=` (`StatsController`) tarih aralığı aktivite adedi ve kategori dağılımı API'si ile `T05` birim/entegrasyon testlerinin (`75/75`) geliştirilmesi.
@@ -157,6 +158,14 @@ Kod yazma ve dosya değiştirme.
 - **Faz:** 8 – Teslim (`feature/phase-8-docs-submission`)
 - **Kullanılan prompt:** *"devam et geri kalan fazları da tamamla"*
 - **Sonuç:** Ödev `.ipynb` kılavuzundaki zorunlu kök dosyalar, `docs/01–04` başlıkları, Mermaid diyagramları, `ADR-01`..`ADR-05` kararları ve `SUBMISSION.json` alanları denetlendi; eski Faz 0 taslak notları güncel gerçek durumla hizalandı; öğrenci numaraları ve henüz yayınlanmamış canlı/video bağlantıları uydurulmadan boş korundu ve `SubmissionAndDocsContractTests` ile otomatik değerlendirme hattı uyumluluğu CI güvencesine alındı (`113/113` başarılı).
+
+### 12. Frontend Dashboard, Aktivite Geçmişi, İstatistikler ve Responsive Düzen (`M02`, `M06`, `M07`, `US-07`, `US-08`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Ömer Berat Kaygısız (Kişi 1)
+- **YZ aracı:** Antigravity
+- **Faz:** 6 – Raporlama ve Entegrasyon (`feature/phase-6-frontend-dashboard-history-stats`)
+- **Kullanılan prompt:** Faz 6 Dashboard, Geçmiş ve Responsive Tasarım görev promptu (`/` Dashboard, `/history` listeleme/filtreleme/detay/düzenleme/silme, `/activities/:id/edit`, `/stats` kategori dağılımı ve kayıt adetleri, `DateRangeFilter`, responsive kontrol ve `Vitest` testleri).
+- **Sonuç:** `origin/main` üzerindeki `StatsController` / `StatsDtos` ve `ActivitiesController` sözleşmeleri doğrulanarak `DashboardPage`, `HistoryPage`, `StatsPage`, `DateRangeFilter`, `statsApi.ts` ve `ActivityLogPage` düzenleme modu oluşturuldu. İlk test koşusunda `AppShell.test.tsx` içinde `'Kayıtlı Programlar'` metninin hem özet kartında hem bölüm başlığında yer alması nedeniyle oluşan çoklu eşleşme ve `act(...)` uyarıları heading rolü sorgusu ve `findByRole` beklemesiyle giderildi; `lint` (`0` hata/`0` uyarı), `build` (`73` modül) ve `test:ci` (`7` dosya, `64/64` başarılı) doğrulandı.
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.

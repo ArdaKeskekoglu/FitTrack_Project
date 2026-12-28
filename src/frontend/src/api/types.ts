@@ -134,3 +134,34 @@ export interface ActivityDto {
   notes: string;
   items: ActivityItemDto[];
 }
+
+export interface ActivityFilterQuery {
+  from?: string;
+  to?: string;
+}
+
+export interface UpdateActivityRequest {
+  activityDate: string;
+  title: string;
+  notes?: string;
+  items: ActivityItemRequest[];
+}
+
+export interface StatsFilterQuery {
+  from?: string;
+  to?: string;
+}
+
+export interface CategoryDistributionItemDto {
+  categoryName: string;
+  exerciseItemCount: number;
+  activityCount: number;
+}
+
+export interface ActivityStatsDto {
+  from: string | null;
+  to: string | null;
+  totalActivities: number;
+  totalExerciseItems: number;
+  categoryDistribution: CategoryDistributionItemDto[];
+}
