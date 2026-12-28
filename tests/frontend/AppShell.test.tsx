@@ -200,4 +200,39 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
       'Test Kullanıcısı',
     );
   });
+
+  it('Çıkış Yap işlemini kabuk içinde yalnızca tek yerde gösterir ve sidebar profil alanıyla /profile ekranına geçer', async () => {
+    const user = userEvent.setup();
+    render(<App initialPath="/" initialSession={TEST_SESSION} />);
+    await screen.findByRole('heading', { level: 2, name: 'Haftalık Takvim' });
+
+    expect(
+      screen.getAllByRole('button', { name: 'Çıkış Yap' }),
+    ).toHaveLength(1);
+
+    const mobileBottomNav = screen.getByRole('navigation', {
+      name: 'Mobil alt navigasyon',
+    });
+    await user.click(within(mobileBottomNav).getByRole('button', { name: 'Menü' }));
+
+    // Mobil çekmece açıkken de kabuk içinde ikinci bir Çıkış Yap butonu olmamalıdır
+    expect(
+      screen.getAllByRole('button', { name: 'Çıkış Yap' }),
+    ).toHaveLength(1);
+
+    const sidebar = screen.getByRole('complementary', {
+      name: 'Ana navigasyon',
+    });
+    expect(within(sidebar).getByText('Test Kullanıcısı')).toBeInTheDocument();
+    expect(
+      within(sidebar).getByText('test@fittrack.local'),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(sidebar).getByRole('link', { name: 'Profil ayarlarına git' }),
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Profil' }),
+    ).toBeInTheDocument();
+  });
 });

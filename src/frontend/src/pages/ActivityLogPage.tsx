@@ -27,10 +27,12 @@ import {
   SuccessBanner,
 } from '@/components/ui';
 import {
+  formatDisplayDate,
   getTodayIsoDate,
   isFutureIsoDate,
   isValidIsoDate,
 } from '@/utils/date';
+import { FORM_CONTROL_CLASSES } from '@/styles/tokens';
 
 type ActivityFormField = 'activityDate' | 'title' | 'notes' | 'items';
 
@@ -625,12 +627,14 @@ export function ActivityLogPage({
         className="space-y-6"
       >
         {activePlan && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-champagne-400/50 bg-ivory-50 px-4 py-3 text-sm text-ink shadow-sm">
+            <div className="flex flex-wrap items-center gap-2.5">
               <StatusBadge variant="planned" />
-              <span className="font-medium">{activePlan.programName}</span>
-              <span className="text-xs text-sky-700">
-                ({activePlan.plannedDate})
+              <span className="font-semibold text-ink">
+                {activePlan.programName}
+              </span>
+              <span className="text-xs tabular-nums text-ink-muted">
+                {formatDisplayDate(activePlan.plannedDate)}
               </span>
             </div>
           </div>
@@ -650,225 +654,247 @@ export function ActivityLogPage({
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Sol/Üst: Aktivite Bilgileri ve Seçili Egzersizler */}
-          <div className="space-y-5 lg:col-span-6">
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-              <FormField
-                label="Aktivite Tarihi"
-                required
-                error={fieldErrors.activityDate}
-                inputProps={{
-                  name: 'activityDate',
-                  type: 'date',
-                  max: today,
-                  value: activityDate,
-                  onChange: (event) => {
-                    setActivityDate(event.target.value);
-                    if (fieldErrors.activityDate) {
-                      setFieldErrors((prev) => ({
-                        ...prev,
-                        activityDate: undefined,
-                      }));
-                    }
-                  },
-                  disabled: isSubmitting,
-                }}
-              />
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Sol/Üst: Aktivite Bilgileri ve Tamamlanan Egzersizler */}
+          <div className="lg:sticky lg:top-20 lg:col-span-6">
+            <div className="ft-surface-accent space-y-5 p-5">
+              <div className="space-y-3.5">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <FormField
+                      label="Aktivite Tarihi"
+                      required
+                      error={fieldErrors.activityDate}
+                      inputProps={{
+                        name: 'activityDate',
+                        type: 'date',
+                        max: today,
+                        value: activityDate,
+                        onChange: (event) => {
+                          setActivityDate(event.target.value);
+                          if (fieldErrors.activityDate) {
+                            setFieldErrors((prev) => ({
+                              ...prev,
+                              activityDate: undefined,
+                            }));
+                          }
+                        },
+                        disabled: isSubmitting,
+                      }}
+                    />
+                  </div>
 
-              <FormField
-                label="Başlık"
-                required
-                error={fieldErrors.title}
-                inputProps={{
-                  name: 'title',
-                  type: 'text',
-                  value: title,
-                  onChange: (event) => {
-                    setTitle(event.target.value);
-                    if (fieldErrors.title) {
-                      setFieldErrors((prev) => ({ ...prev, title: undefined }));
-                    }
-                  },
-                  placeholder: 'Örn. Sabah Koşusu',
-                  disabled: isSubmitting,
-                }}
-              />
+                  <div className="sm:col-span-7">
+                    <FormField
+                      label="Başlık"
+                      required
+                      error={fieldErrors.title}
+                      inputProps={{
+                        name: 'title',
+                        type: 'text',
+                        value: title,
+                        onChange: (event) => {
+                          setTitle(event.target.value);
+                          if (fieldErrors.title) {
+                            setFieldErrors((prev) => ({
+                              ...prev,
+                              title: undefined,
+                            }));
+                          }
+                        },
+                        placeholder: 'Örn. Sabah Koşusu',
+                        disabled: isSubmitting,
+                      }}
+                    />
+                  </div>
+                </div>
 
-              <FormField
-                id={notesId}
-                label="Not"
-                hint="İsteğe bağlı"
-                error={fieldErrors.notes}
-              >
-                <textarea
+                <FormField
                   id={notesId}
-                  name="notes"
-                  rows={2}
-                  value={notes}
-                  disabled={isSubmitting}
-                  aria-invalid={Boolean(fieldErrors.notes)}
-                  onChange={(event) => {
-                    setNotes(event.target.value);
-                    if (fieldErrors.notes) {
-                      setFieldErrors((prev) => ({ ...prev, notes: undefined }));
-                    }
-                  }}
-                  placeholder="Kısa not..."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
-                />
-              </FormField>
-            </div>
-
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Tamamlanan Egzersizler
-                </h2>
-                <StatusBadge
-                  variant="neutral"
-                  label={`${items.length} egzersiz`}
-                />
+                  label="Not"
+                  hint="İsteğe bağlı"
+                  error={fieldErrors.notes}
+                >
+                  <textarea
+                    id={notesId}
+                    name="notes"
+                    rows={2}
+                    value={notes}
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(fieldErrors.notes)}
+                    onChange={(event) => {
+                      setNotes(event.target.value);
+                      if (fieldErrors.notes) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          notes: undefined,
+                        }));
+                      }
+                    }}
+                    placeholder="Kısa not..."
+                    className={[
+                      FORM_CONTROL_CLASSES.textarea,
+                      'min-h-[68px]',
+                      fieldErrors.notes ? FORM_CONTROL_CLASSES.error : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  />
+                </FormField>
               </div>
 
-              {fieldErrors.items && (
-                <p role="alert" className="text-xs font-medium text-red-700">
-                  {fieldErrors.items}
-                </p>
-              )}
+              <div className="space-y-3 border-t border-sage-100 pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="ft-card-title">Tamamlanan Egzersizler</h2>
+                  <StatusBadge
+                    variant="neutral"
+                    label={`${items.length} egzersiz`}
+                  />
+                </div>
 
-              {items.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600">
-                  Egzersiz seçin.
-                </p>
-              ) : (
-                <ul aria-label="Aktivite egzersizleri" className="space-y-3">
-                  {items.map((item) => {
-                    const rowError = itemErrors[item.exerciseId];
-                    return (
-                      <li
-                        key={item.exerciseId}
-                        className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium text-slate-900">
-                              {item.name}
-                            </span>
-                            <StatusBadge
-                              variant="neutral"
-                              label={item.categoryName}
-                            />
-                          </div>
-                          <Button
-                            variant="ghost"
-                            disabled={isSubmitting}
-                            aria-label={`${item.name} kaldır`}
-                            onClick={() => handleRemoveItem(item.exerciseId)}
-                            className="px-2.5 text-xs text-red-700 hover:bg-red-50"
-                          >
-                            Kaldır
-                          </Button>
-                        </div>
+                {fieldErrors.items && (
+                  <p role="alert" className="text-xs font-medium text-red-700">
+                    {fieldErrors.items}
+                  </p>
+                )}
 
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="mb-1 block text-xs text-slate-600">
-                              Set (isteğe bağlı)
-                            </label>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              aria-label={`${item.name} set`}
-                              aria-invalid={Boolean(rowError?.sets)}
-                              value={item.sets}
-                              disabled={isSubmitting}
-                              placeholder="Örn. 3"
-                              onChange={(event) =>
-                                handleItemValueChange(
-                                  item.exerciseId,
-                                  'sets',
-                                  event.target.value,
-                                )
-                              }
-                              className={[
-                                'min-h-[44px] w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900',
-                                rowError?.sets
-                                  ? 'border-red-500'
-                                  : 'border-slate-300',
-                              ].join(' ')}
-                            />
-                            {rowError?.sets && (
-                              <p
-                                role="alert"
-                                className="mt-1 text-xs font-medium text-red-700"
-                              >
-                                {rowError.sets}
+                {items.length === 0 ? (
+                  <p className="rounded-xl border border-sage-100 bg-ivory-50/75 px-4 py-5 text-center text-sm text-ink-muted">
+                    Egzersiz seçin.
+                  </p>
+                ) : (
+                  <ul
+                    aria-label="Aktivite egzersizleri"
+                    className="divide-y divide-sage-100 overflow-hidden rounded-xl border border-sage-100 bg-ivory-50/45"
+                  >
+                    {items.map((item) => {
+                      const rowError = itemErrors[item.exerciseId];
+                      return (
+                        <li
+                          key={item.exerciseId}
+                          className="space-y-2.5 px-3.5 py-3 transition-colors duration-ui ease-out hover:bg-surface/80"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-ink">
+                                {item.name}
                               </p>
-                            )}
-                          </div>
-
-                          <div>
-                            <label className="mb-1 block text-xs text-slate-600">
-                              Tekrar (isteğe bağlı)
-                            </label>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              aria-label={`${item.name} tekrar`}
-                              aria-invalid={Boolean(rowError?.repetitions)}
-                              value={item.repetitions}
-                              disabled={isSubmitting}
-                              placeholder="Örn. 12"
-                              onChange={(event) =>
-                                handleItemValueChange(
-                                  item.exerciseId,
-                                  'repetitions',
-                                  event.target.value,
-                                )
-                              }
-                              className={[
-                                'min-h-[44px] w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900',
-                                rowError?.repetitions
-                                  ? 'border-red-500'
-                                  : 'border-slate-300',
-                              ].join(' ')}
-                            />
-                            {rowError?.repetitions && (
-                              <p
-                                role="alert"
-                                className="mt-1 text-xs font-medium text-red-700"
-                              >
-                                {rowError.repetitions}
+                              <p className="truncate text-xs text-ink-muted">
+                                {item.categoryName}
                               </p>
-                            )}
+                            </div>
+                            <Button
+                              variant="ghost"
+                              disabled={isSubmitting}
+                              aria-label={`${item.name} kaldır`}
+                              onClick={() => handleRemoveItem(item.exerciseId)}
+                              className="shrink-0 px-2.5 text-xs text-red-700 hover:bg-red-50 hover:text-red-800"
+                            >
+                              Kaldır
+                            </Button>
                           </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
 
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  isLoading={isSubmitting}
-                  loadingText="Kaydediliyor..."
-                >
-                  Kaydet
-                </Button>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Set (isteğe bağlı)
+                              </label>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                aria-label={`${item.name} set`}
+                                aria-invalid={Boolean(rowError?.sets)}
+                                value={item.sets}
+                                disabled={isSubmitting}
+                                placeholder="Örn. 3"
+                                onChange={(event) =>
+                                  handleItemValueChange(
+                                    item.exerciseId,
+                                    'sets',
+                                    event.target.value,
+                                  )
+                                }
+                                className={[
+                                  FORM_CONTROL_CLASSES.input,
+                                  rowError?.sets
+                                    ? FORM_CONTROL_CLASSES.error
+                                    : '',
+                                ]
+                                  .filter(Boolean)
+                                  .join(' ')}
+                              />
+                              {rowError?.sets && (
+                                <p
+                                  role="alert"
+                                  className="mt-1 text-xs font-medium text-red-700"
+                                >
+                                  {rowError.sets}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Tekrar (isteğe bağlı)
+                              </label>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                aria-label={`${item.name} tekrar`}
+                                aria-invalid={Boolean(rowError?.repetitions)}
+                                value={item.repetitions}
+                                disabled={isSubmitting}
+                                placeholder="Örn. 12"
+                                onChange={(event) =>
+                                  handleItemValueChange(
+                                    item.exerciseId,
+                                    'repetitions',
+                                    event.target.value,
+                                  )
+                                }
+                                className={[
+                                  FORM_CONTROL_CLASSES.input,
+                                  rowError?.repetitions
+                                    ? FORM_CONTROL_CLASSES.error
+                                    : '',
+                                ]
+                                  .filter(Boolean)
+                                  .join(' ')}
+                              />
+                              {rowError?.repetitions && (
+                                <p
+                                  role="alert"
+                                  className="mt-1 text-xs font-medium text-red-700"
+                                >
+                                  {rowError.repetitions}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    fullWidth
+                    isLoading={isSubmitting}
+                    loadingText="Kaydediliyor..."
+                  >
+                    Kaydet
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Sağ/Alt: Egzersiz Kütüphanesi (Tekrar Kullanılan ExerciseBrowser) */}
-          <div className="space-y-3 lg:col-span-6">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Egzersiz Ekle
-            </h2>
+          <div className="min-w-0 space-y-3 lg:col-span-6 lg:border-l lg:border-sage-100 lg:pl-6">
+            <h2 className="ft-section-title">Egzersiz Ekle</h2>
             <ExerciseBrowser
               categories={categories}
               exercises={exercises}
@@ -892,6 +918,7 @@ export function ActivityLogPage({
                         : `${exercise.name} ekle`
                     }
                     onClick={() => handleAddExercise(exercise)}
+                    className="w-full sm:w-auto"
                   >
                     {isSelected ? 'Eklendi' : 'Ekle'}
                   </Button>

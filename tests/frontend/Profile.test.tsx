@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { UserProfileDto } from '@/api/types';
@@ -164,7 +164,7 @@ describe('Profil Ekranı (M01 – GET/PATCH /api/me)', () => {
     ).toBeInTheDocument();
   });
 
-  it('Profil ekranındaki Çıkış Yap butonu oturumu temizler ve /login ekranına yönlendirir', async () => {
+  it('Profil ekranında Çıkış Yap yalnızca üst barda tek noktada görünür ve oturumu temizleyip /login ekranına yönlendirir', async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       jsonResponse(INITIAL_USER, 200),
@@ -173,8 +173,10 @@ describe('Profil Ekranı (M01 – GET/PATCH /api/me)', () => {
     render(<App initialPath="/profile" initialSession={TEST_SESSION} />);
     await screen.findByLabelText(/Görünen Ad/);
 
-    const main = screen.getByRole('main');
-    await user.click(within(main).getByRole('button', { name: 'Çıkış Yap' }));
+    const logoutButtons = screen.getAllByRole('button', { name: 'Çıkış Yap' });
+    expect(logoutButtons).toHaveLength(1);
+
+    await user.click(logoutButtons[0]!);
 
     await waitFor(() => {
       expect(

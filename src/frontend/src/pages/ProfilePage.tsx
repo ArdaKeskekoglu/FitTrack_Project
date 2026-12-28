@@ -13,7 +13,7 @@ import {
 const MAX_DISPLAY_NAME_LENGTH = 100;
 
 export function ProfilePage() {
-  const { user, refreshProfile, updateProfile, logout } = useAuth();
+  const { user, refreshProfile, updateProfile } = useAuth();
 
   const [email, setEmail] = useState(user?.email ?? '');
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
@@ -109,9 +109,9 @@ export function ProfilePage() {
   return (
     <PageContainer
       title="Profil"
-      description="Görünen adını düzenle veya oturumu kapat."
+      description="Hesap bilgilerini görüntüle ve görünen adını güncelle."
     >
-      <div className="max-w-xl space-y-5">
+      <div className="max-w-lg space-y-4">
         {isLoading ? (
           <LoadingState message="Profil yükleniyor..." lines={2} />
         ) : loadError ? (
@@ -137,52 +137,55 @@ export function ProfilePage() {
             <form
               onSubmit={(event) => void handleSubmit(event)}
               noValidate
-              className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+              className="ft-surface-accent space-y-5 p-5 sm:p-6"
             >
-              <FormField
-                label="E-posta"
-                inputProps={{
-                  name: 'email',
-                  type: 'email',
-                  value: email,
-                  disabled: true,
-                  readOnly: true,
-                  className: 'bg-slate-50 text-slate-600 cursor-not-allowed',
-                }}
-              />
+              <div className="space-y-4">
+                <FormField
+                  label="Görünen Ad"
+                  required
+                  hint="1–100 karakter"
+                  error={fieldError}
+                  inputProps={{
+                    name: 'displayName',
+                    type: 'text',
+                    autoComplete: 'name',
+                    value: displayName,
+                    disabled: isSubmitting,
+                    onChange: (event) => {
+                      setDisplayName(event.target.value);
+                      if (fieldError) {
+                        setFieldError(undefined);
+                      }
+                    },
+                  }}
+                />
 
-              <FormField
-                label="Görünen Ad"
-                required
-                hint="1–100 karakter"
-                error={fieldError}
-                inputProps={{
-                  name: 'displayName',
-                  type: 'text',
-                  autoComplete: 'name',
-                  value: displayName,
-                  disabled: isSubmitting,
-                  onChange: (event) => {
-                    setDisplayName(event.target.value);
-                    if (fieldError) {
-                      setFieldError(undefined);
-                    }
-                  },
-                }}
-              />
+                <div className="border-t border-sage-100 pt-4">
+                  <FormField
+                    label="E-posta"
+                    hint="Salt okunur hesap adresi"
+                    inputProps={{
+                      name: 'email',
+                      type: 'email',
+                      value: email,
+                      disabled: true,
+                      readOnly: true,
+                      className:
+                        'border-sage-100 bg-ivory-100/80 text-ink-muted cursor-not-allowed',
+                    }}
+                  />
+                </div>
+              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div className="flex items-center justify-end border-t border-sage-100 pt-4">
                 <Button
                   type="submit"
                   variant="primary"
                   isLoading={isSubmitting}
                   loadingText="Kaydediliyor..."
+                  className="w-full sm:w-auto"
                 >
                   Kaydet
-                </Button>
-
-                <Button variant="secondary" onClick={logout}>
-                  Çıkış Yap
                 </Button>
               </div>
             </form>

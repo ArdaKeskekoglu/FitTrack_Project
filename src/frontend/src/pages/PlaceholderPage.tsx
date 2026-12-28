@@ -35,27 +35,25 @@ export function PlaceholderPage({ route }: PlaceholderPageProps) {
     >
       {isDashboard ? (
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="ft-surface p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">
-                Haftalık Takvim
-              </h2>
+              <h2 className="ft-section-title">Haftalık Takvim</h2>
               <StatusBadge variant="planned" />
             </div>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-ink-muted">
               Planlanan programlar ve takvim kayıtları ilgili fazda API
               entegrasyonu ile bu bölümde görüntülenecektir.
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="ft-surface p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="ft-section-title">
                 Kayıtlı Programlar ve Son Aktiviteler
               </h2>
               <StatusBadge variant="neutral" label="Faz 1 İskelet" />
             </div>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-ink-muted">
               Kişisel antrenman programları, son gerçekleşen aktiviteler ve
               kategori dağılımı sonraki fazlarda eklenecektir.
             </p>

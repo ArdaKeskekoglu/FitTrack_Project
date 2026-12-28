@@ -347,10 +347,10 @@ export function ProgramFormPage({ mode, programId }: ProgramFormPageProps) {
           <ErrorBanner title="Kaydedilemedi" message={submitError} />
         )}
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* Sol/Üst: Program Adı ve Seçilen Egzersizler */}
-          <div className="space-y-5 lg:col-span-5">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="lg:sticky lg:top-20 lg:col-span-5">
+            <div className="ft-surface-accent space-y-5 p-5">
               <FormField
                 label="Program Adı"
                 required
@@ -370,107 +370,105 @@ export function ProgramFormPage({ mode, programId }: ProgramFormPageProps) {
                   disabled: isSubmitting,
                 }}
               />
-            </div>
 
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Seçilen Egzersizler
-                </h2>
-                <StatusBadge
-                  variant="neutral"
-                  label={`${selectedExercises.length} egzersiz`}
-                />
-              </div>
+              <div className="space-y-3 border-t border-sage-100 pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="ft-card-title">Seçilen Egzersizler</h2>
+                  <StatusBadge
+                    variant="neutral"
+                    label={`${selectedExercises.length} egzersiz`}
+                  />
+                </div>
 
-              {fieldErrors.exerciseIds && (
-                <p role="alert" className="text-xs font-medium text-red-700">
-                  {fieldErrors.exerciseIds}
-                </p>
-              )}
+                {fieldErrors.exerciseIds && (
+                  <p role="alert" className="text-xs font-medium text-red-700">
+                    {fieldErrors.exerciseIds}
+                  </p>
+                )}
 
-              {selectedExercises.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600">
-                  Kütüphaneden egzersiz ekleyin.
-                </p>
-              ) : (
-                <ol
-                  aria-label="Seçilen egzersizler"
-                  className="space-y-2"
-                >
-                  {selectedExercises.map((exercise, index) => (
-                    <li
-                      key={exercise.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-900">
-                          <span className="mr-1.5 text-xs font-semibold text-slate-500">
+                {selectedExercises.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-sage-200 bg-ivory-50/75 px-4 py-6 text-center text-sm text-ink-muted">
+                    Kütüphaneden egzersiz ekleyin.
+                  </div>
+                ) : (
+                  <ol
+                    aria-label="Seçilen egzersizler"
+                    className="divide-y divide-sage-100 overflow-hidden rounded-xl border border-sage-100 bg-ivory-50/45"
+                  >
+                    {selectedExercises.map((exercise, index) => (
+                      <li
+                        key={exercise.id}
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 transition-colors duration-ui ease-out hover:bg-surface/80"
+                      >
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold tabular-nums text-brand-700 ring-1 ring-sage-200">
                             {index + 1}.
                           </span>
-                          {exercise.name}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {exercise.categoryName}
-                        </p>
-                      </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-ink">
+                              {exercise.name}
+                            </p>
+                            <p className="truncate text-xs text-ink-muted">
+                              {exercise.categoryName}
+                            </p>
+                          </div>
+                        </div>
 
-                      <div className="flex shrink-0 items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          disabled={index === 0 || isSubmitting}
-                          aria-label={`${exercise.name} yukarı taşı`}
-                          onClick={() => handleMoveExercise(index, -1)}
-                          className="px-2.5 text-xs"
-                        >
-                          Yukarı
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          disabled={
-                            index === selectedExercises.length - 1 ||
-                            isSubmitting
-                          }
-                          aria-label={`${exercise.name} aşağı taşı`}
-                          onClick={() => handleMoveExercise(index, 1)}
-                          className="px-2.5 text-xs"
-                        >
-                          Aşağı
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          disabled={isSubmitting}
-                          aria-label={`${exercise.name} kaldır`}
-                          onClick={() => handleRemoveExercise(exercise.id)}
-                          className="px-2.5 text-xs text-red-700 hover:bg-red-50"
-                        >
-                          Kaldır
-                        </Button>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
+                        <div className="flex shrink-0 items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            disabled={index === 0 || isSubmitting}
+                            aria-label={`${exercise.name} yukarı taşı`}
+                            onClick={() => handleMoveExercise(index, -1)}
+                            className="px-2 text-xs text-ink-muted"
+                          >
+                            Yukarı
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={
+                              index === selectedExercises.length - 1 ||
+                              isSubmitting
+                            }
+                            aria-label={`${exercise.name} aşağı taşı`}
+                            onClick={() => handleMoveExercise(index, 1)}
+                            className="px-2 text-xs text-ink-muted"
+                          >
+                            Aşağı
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={isSubmitting}
+                            aria-label={`${exercise.name} kaldır`}
+                            onClick={() => handleRemoveExercise(exercise.id)}
+                            className="px-2 text-xs text-red-700 hover:bg-red-50 hover:text-red-800"
+                          >
+                            Kaldır
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
 
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  isLoading={isSubmitting}
-                  loadingText="Kaydediliyor..."
-                >
-                  Kaydet
-                </Button>
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    fullWidth
+                    isLoading={isSubmitting}
+                    loadingText="Kaydediliyor..."
+                  >
+                    Kaydet
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Sağ/Alt: Egzersiz Kütüphanesi (Tekrar Kullanılan ExerciseBrowser) */}
-          <div className="space-y-3 lg:col-span-7">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Egzersiz Seç
-            </h2>
+          <div className="min-w-0 space-y-3 lg:col-span-7 lg:border-l lg:border-sage-100 lg:pl-6">
+            <h2 className="ft-section-title">Egzersiz Seç</h2>
             <ExerciseBrowser
               categories={categories}
               exercises={exercises}
@@ -494,6 +492,7 @@ export function ProgramFormPage({ mode, programId }: ProgramFormPageProps) {
                         : `${exercise.name} ekle`
                     }
                     onClick={() => handleAddExercise(exercise)}
+                    className="w-full sm:w-auto"
                   >
                     {isSelected ? 'Eklendi' : 'Ekle'}
                   </Button>

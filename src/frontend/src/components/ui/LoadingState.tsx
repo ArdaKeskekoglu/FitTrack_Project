@@ -11,14 +11,14 @@ export function LoadingState({
     <div
       role="status"
       aria-live="polite"
-      className="rounded-xl border border-slate-200 bg-white p-6"
+      className="ft-surface p-6"
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className="h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent"
         />
-        <p className="text-sm font-medium text-slate-700">{message}</p>
+        <p className="text-sm font-medium text-ink-muted">{message}</p>
       </div>
       {lines > 0 && (
         <div aria-hidden="true" className="mt-4 space-y-2.5">
@@ -26,7 +26,7 @@ export function LoadingState({
             <div
               key={idx}
               className={[
-                'h-3 animate-pulse rounded bg-slate-200',
+                'h-3 animate-pulse rounded-md bg-ivory-200/80',
                 idx === lines - 1 ? 'w-2/3' : 'w-full',
               ].join(' ')}
             />

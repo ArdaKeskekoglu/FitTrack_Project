@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/api/client';
 import { cancelPlan, getPlans } from '@/api/plansApi';
 import { getPrograms } from '@/api/programsApi';
@@ -6,9 +6,12 @@ import type { PlanDto, PlanStatus, ProgramDetailDto } from '@/api/types';
 import { getSearchParams } from '@/app/routes';
 import { useNavigation } from '@/app/useNavigation';
 import { CreatePlanModal } from '@/components/domain/CreatePlanModal';
+import { DateRangeFilter } from '@/components/domain/DateRangeFilter';
+import { NavRouteIcon } from '@/components/layout/NavIcons';
 import { PageContainer } from '@/components/layout/PageContainer';
 import {
   Button,
+  Card,
   ConfirmDialog,
   EmptyState,
   ErrorBanner,
@@ -27,8 +30,6 @@ const STATUS_VARIANT_MAP: Record<PlanStatus, StatusBadgeVariant> = {
 
 export function CalendarPage() {
   const { currentPath, navigate } = useNavigation();
-  const fromInputId = useId();
-  const toInputId = useId();
 
   const initialProgramId = useMemo(
     () => getSearchParams(currentPath).get('programId'),
@@ -185,7 +186,8 @@ export function CalendarPage() {
             setIsPlanModalOpen(true);
           }}
         >
-          Plan Ekle
+          <NavRouteIcon path="/programs/new" className="h-4 w-4" />
+          <span>Plan Ekle</span>
         </Button>
       }
     >
@@ -202,57 +204,14 @@ export function CalendarPage() {
           <ErrorBanner title="İşlem başarısız" message={actionError} />
         )}
 
-        {/* Tarih Filtresi */}
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end">
-          <div className="flex-1">
-            <label
-              htmlFor={fromInputId}
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-            >
-              Başlangıç
-            </label>
-            <input
-              id={fromInputId}
-              type="date"
-              value={fromDate}
-              onChange={(event) => setFromDate(event.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
-            />
-          </div>
-
-          <div className="flex-1">
-            <label
-              htmlFor={toInputId}
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-            >
-              Bitiş
-            </label>
-            <input
-              id={toInputId}
-              type="date"
-              value={toDate}
-              onChange={(event) => setToDate(event.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
-            />
-          </div>
-
-          {hasActiveFilter && (
-            <Button
-              variant="secondary"
-              onClick={handleResetFilters}
-              className="sm:shrink-0"
-            >
-              Temizle
-            </Button>
-          )}
-        </div>
-
-        {isDateRangeInvalid && (
-          <ErrorBanner
-            title="Geçersiz tarih aralığı"
-            message="Başlangıç tarihi bitiş tarihinden büyük olamaz."
-          />
-        )}
+        {/* Standart Kompakt Tarih Filtresi */}
+        <DateRangeFilter
+          fromDate={fromDate}
+          toDate={toDate}
+          onFromChange={setFromDate}
+          onToChange={setToDate}
+          onReset={handleResetFilters}
+        />
 
         {/* Liste / Yüklenme / Hata / Boş */}
         {isDateRangeInvalid ? null : isLoadingPlans ? (
@@ -265,10 +224,11 @@ export function CalendarPage() {
           />
         ) : groupedPlans.length === 0 ? (
           <EmptyState
+            icon={<NavRouteIcon path="/calendar" className="h-5 w-5" />}
             title="Plan bulunamadı"
             description={
               hasActiveFilter
-                ? 'Seçili tarih aralığında plan yok.'
+                ? 'Seçili aralıkta plan yok.'
                 : 'Henüz planlanmış program yok.'
             }
             action={
@@ -287,62 +247,72 @@ export function CalendarPage() {
             }
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {groupedPlans.map(([date, datePlans]) => (
-              <section key={date} aria-label={date} className="space-y-2.5">
-                <h2 className="text-sm font-semibold text-slate-700">
-                  {formatDisplayDate(date)}
-                </h2>
-                <ul className="space-y-3">
-                  {datePlans.map((plan) => {
-                    const isPlanned = plan.status === 'Planned';
+              <section key={date} aria-label={date} className="space-y-2">
+                <div className="flex items-center gap-2 px-0.5">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-brand-600"
+                  />
+                  <h2 className="text-sm font-semibold tracking-tight tabular-nums text-ink">
+                    {formatDisplayDate(date)}
+                  </h2>
+                </div>
 
-                    return (
-                      <li
-                        key={plan.id}
-                        className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-slate-900">
-                              {plan.programName}
-                            </span>
-                            <StatusBadge
-                              variant={STATUS_VARIANT_MAP[plan.status]}
-                            />
-                          </div>
-                          <p className="text-xs text-slate-500">
-                            {plan.plannedDate}
-                          </p>
-                        </div>
+                <Card padding="none" className="overflow-hidden">
+                  <ul className="divide-y divide-sage-100">
+                    {datePlans.map((plan) => {
+                      const isPlanned = plan.status === 'Planned';
 
-                        {isPlanned && (
-                          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                            <Button
-                              variant="primary"
-                              onClick={() =>
-                                navigate(
-                                  `/activities/new?planId=${encodeURIComponent(plan.id)}`,
-                                )
-                              }
-                            >
-                              Aktivite Kaydet
-                            </Button>
-                            <Button
-                              variant="secondary"
-                              onClick={() => {
-                                setActionError(null);
-                                setCancelTarget(plan);
-                              }}
-                            >
-                              İptal Et
-                            </Button>
+                      return (
+                        <li
+                          key={plan.id}
+                          className="flex flex-col gap-3 px-4 py-3.5 transition-colors duration-ui ease-out hover:bg-ivory-50/70 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <span className="truncate text-sm font-semibold text-ink sm:text-base">
+                                {plan.programName}
+                              </span>
+                              <StatusBadge
+                                variant={STATUS_VARIANT_MAP[plan.status]}
+                              />
+                            </div>
+                            <p className="text-xs tabular-nums text-ink-muted">
+                              {formatDisplayDate(plan.plannedDate)}
+                            </p>
                           </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+
+                          {isPlanned && (
+                            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                              <Button
+                                variant="primary"
+                                onClick={() =>
+                                  navigate(
+                                    `/activities/new?planId=${encodeURIComponent(plan.id)}`,
+                                  )
+                                }
+                              >
+                                Aktivite Kaydet
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                onClick={() => {
+                                  setActionError(null);
+                                  setCancelTarget(plan);
+                                }}
+                                className="text-ink-muted hover:bg-red-50 hover:text-red-800"
+                              >
+                                İptal Et
+                              </Button>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Card>
               </section>
             ))}
           </div>

@@ -20,11 +20,11 @@ const DEFAULT_LABELS: Record<StatusBadgeVariant, string> = {
 };
 
 const VARIANT_CLASSES: Record<StatusBadgeVariant, string> = {
-  planned: 'bg-sky-50 text-sky-800 border-sky-200',
-  completed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  cancelled: 'bg-slate-100 text-slate-700 border-slate-300',
-  custom: 'bg-brand-50 text-brand-800 border-brand-100',
-  neutral: 'bg-slate-50 text-slate-700 border-slate-200',
+  planned: 'border-[#38C6BB]/45 bg-[#E7F2F8] text-[#116F70]',
+  completed: 'border-[#159F9B]/35 bg-[#D5EFE7] text-[#116F70]',
+  cancelled: 'border-[#D4E8E8] bg-[#F4F8F8] text-ink-muted',
+  custom: 'border-[#C7A66B]/65 bg-[#FBF8F1] text-[#7C6134]',
+  neutral: 'border-[#D4E8E8] bg-[#F4F8F8] text-ink-muted',
 };
 
 export function StatusBadge({
@@ -35,7 +35,7 @@ export function StatusBadge({
   return (
     <span
       className={[
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-[0.01em]',
         VARIANT_CLASSES[variant],
         className,
       ]

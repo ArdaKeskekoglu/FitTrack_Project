@@ -115,21 +115,21 @@ export function RegisterPage() {
   return (
     <AuthLayout
       title="Kayıt Ol"
-      subtitle="Antrenman programlarınızı ve aktivite geçmişinizi takip etmek için hesap oluşturun."
+      subtitle="Yeni FitTrack hesabı oluşturun."
       footer={
         <p>
           Zaten hesabınız var mı?{' '}
           <a
             href="/login"
             onClick={handleLoginLinkClick}
-            className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline-offset-4 hover:underline"
+            className="inline-flex min-h-[44px] items-center font-semibold text-brand-700 underline-offset-4 transition-colors duration-ui ease-out hover:text-brand-600 hover:underline focus-visible:outline-none focus-visible:shadow-focus-emerald"
           >
             Giriş Yap
           </a>
         </p>
       }
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && (
           <ErrorBanner
             title={formError.title}

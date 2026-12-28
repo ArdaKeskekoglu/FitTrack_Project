@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
   Button,
+  Card,
   EmptyState,
   ErrorBanner,
   FormField,
@@ -174,5 +175,26 @@ describe('Ortak UI Bileşenleri ve Form Doğrulama Altyapısı', () => {
       screen.getByRole('button', { name: 'Bildirimi kapat' }),
     );
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('Card varsayılan, etkileşimli ve vurgulu yüzey varyantlarını doğru sınıflarla render eder', () => {
+    const { container, rerender } = render(<Card>Kart içeriği</Card>);
+
+    expect(screen.getByText('Kart içeriği')).toBeInTheDocument();
+    expect(container.firstChild).toHaveClass('ft-surface');
+
+    rerender(
+      <Card variant="interactive" padding="sm">
+        Etkileşimli kart
+      </Card>,
+    );
+    expect(container.firstChild).toHaveClass('ft-surface-interactive', 'p-4');
+
+    rerender(
+      <Card variant="accent" padding="none">
+        Vurgulu kart
+      </Card>,
+    );
+    expect(container.firstChild).toHaveClass('ft-surface-accent');
   });
 });

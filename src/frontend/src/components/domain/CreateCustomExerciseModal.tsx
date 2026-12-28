@@ -4,6 +4,7 @@ import { createCustomExercise } from '@/api/exercisesApi';
 import type { CategoryDto, ExerciseDto } from '@/api/types';
 import type { FieldErrors } from '@/components/form/validation';
 import { Button, ErrorBanner, FormField, Modal } from '@/components/ui';
+import { FORM_CONTROL_CLASSES } from '@/styles/tokens';
 
 type ExerciseFormField = 'name' | 'categoryId' | 'description';
 
@@ -158,12 +159,11 @@ export function CreateCustomExerciseModal({
               }
             }}
             className={[
-              'min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1',
-              fieldErrors.categoryId
-                ? 'border-red-500 focus-visible:ring-red-600'
-                : 'border-slate-300 hover:border-slate-400',
-            ].join(' ')}
+              FORM_CONTROL_CLASSES.select,
+              fieldErrors.categoryId ? FORM_CONTROL_CLASSES.error : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             <option value="">Seçin</option>
             {categories.map((category) => (
@@ -198,16 +198,15 @@ export function CreateCustomExerciseModal({
             }}
             placeholder="Kısa not..."
             className={[
-              'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1',
-              fieldErrors.description
-                ? 'border-red-500 focus-visible:ring-red-600'
-                : 'border-slate-300 hover:border-slate-400',
-            ].join(' ')}
+              FORM_CONTROL_CLASSES.textarea,
+              fieldErrors.description ? FORM_CONTROL_CLASSES.error : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           />
         </FormField>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2.5 border-t border-sage-100 pt-4">
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
             İptal
           </Button>

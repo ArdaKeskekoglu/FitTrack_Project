@@ -34,28 +34,28 @@ export function Modal({ isOpen, title, onClose, children }: ModalProps) {
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/40"
+        className="fixed inset-0 animate-backdrop-in bg-brand-800/35 backdrop-blur-[2px]"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-50 w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+        className="ft-surface-accent relative z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-md animate-modal-in flex-col shadow-modal"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2 id={titleId} className="text-base font-semibold text-slate-900">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#D8EAE8]/80 bg-gradient-to-r from-[#F3FBF9] via-surface to-[#EEF7FC] px-5 py-3.5">
+          <h2 id={titleId} className="ft-section-title">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Kapat"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl px-2.5 text-sm font-medium text-ink-muted transition-colors duration-ui ease-out hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:shadow-focus-emerald"
           >
             Kapat
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="overflow-y-auto bg-surface p-5 sm:p-6">{children}</div>
       </div>
     </div>
   );

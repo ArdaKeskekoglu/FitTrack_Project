@@ -15,17 +15,15 @@ export function PageContainer({
 }: PageContainerProps) {
   return (
     <section className="mx-auto w-full max-w-5xl space-y-6">
-      <header className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-3 border-b border-sage-100 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-            {title}
-          </h1>
+          <h1 className="ft-page-title">{title}</h1>
           {description && (
-            <p className="mt-1 text-sm text-slate-600">{description}</p>
+            <p className="mt-1.5 text-sm text-ink-muted">{description}</p>
           )}
         </div>
         {actions && (
-          <div className="flex flex-wrap items-center gap-2">{actions}</div>
+          <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
         )}
       </header>
       <div>{children}</div>

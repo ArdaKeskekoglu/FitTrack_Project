@@ -29,7 +29,7 @@ export function ConfirmDialog({
   return (
     <Modal isOpen={isOpen} title={title} onClose={onCancel}>
       <div className="space-y-5">
-        <p className="text-sm text-slate-700">{message}</p>
+        <p className="text-sm leading-relaxed text-ink-muted">{message}</p>
         <div className="flex items-center justify-end gap-2">
           <Button variant="secondary" onClick={onCancel} disabled={isLoading}>
             {cancelLabel}

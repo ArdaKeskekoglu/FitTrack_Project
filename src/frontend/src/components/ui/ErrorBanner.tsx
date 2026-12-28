@@ -16,7 +16,7 @@ export function ErrorBanner({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-red-950 shadow-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <div>
         <p className="text-sm font-semibold">{title}</p>
@@ -26,7 +26,7 @@ export function ErrorBanner({
         <Button
           variant="secondary"
           onClick={onRetry}
-          className="shrink-0 border-red-300 text-red-900 hover:bg-red-100"
+          className="shrink-0 border-red-300 text-red-900 hover:border-red-400 hover:bg-red-100/70"
         >
           {retryLabel}
         </Button>

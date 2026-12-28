@@ -4,6 +4,7 @@ import { getCategories, getExercises } from '@/api/exercisesApi';
 import type { CategoryDto, ExerciseDto } from '@/api/types';
 import { CreateCustomExerciseModal } from '@/components/domain/CreateCustomExerciseModal';
 import { ExerciseBrowser } from '@/components/domain/ExerciseBrowser';
+import { NavRouteIcon } from '@/components/layout/NavIcons';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { Button, ErrorBanner, SuccessBanner } from '@/components/ui';
 
@@ -112,7 +113,8 @@ export function ExerciseLibraryPage() {
       description="Ara, filtrele veya özel egzersiz ekle."
       actions={
         <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-          Özel Egzersiz Ekle
+          <NavRouteIcon path="/programs/new" className="h-4 w-4" />
+          <span>Özel Egzersiz Ekle</span>
         </Button>
       }
     >
