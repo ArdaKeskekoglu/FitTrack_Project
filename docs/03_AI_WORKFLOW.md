@@ -11,6 +11,7 @@
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 3, dal: `feature/phase-3-exercises-api-seed`): İdempotent başlangıç egzersiz kütüphanesi seed'i (`ExerciseLibrarySeeder` – 5 kategori, 16 ortak egzersiz), `IExerciseLibraryService` / `ExerciseLibraryService`, `GET /api/categories`, `GET/POST /api/exercises` uç noktaları ve `xUnit` entegrasyon testlerinin (`60/60`) geliştirilmesi.
 
 - **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 4 – Program Yönetimi Frontend, dal: `feature/phase-4-frontend-programs`): `ProgramsPage` (`/programs`), `ProgramFormPage` (`/programs/new`, `/programs/:id/edit`), `programsApi.ts`, `ConfirmDialog`, dinamik düzenleme rotası, `ExerciseBrowser` yeniden kullanımı, soft-delete arşivleme (`409` Takvim bağlantısı, `404`), `Programs.test.tsx` (`46/46`) ve dokümantasyon güncellemeleri.
+- **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 5 – Takvim ve Aktivite Kaydı Frontend, dal: `feature/phase-5-frontend-calendar-activity`): `CalendarPage` (`/calendar`), `CreatePlanModal`, `ActivityLogPage` (`/activities/new` planlı ve bağımsız kayıt), `plansApi.ts`, `activitiesApi.ts`, `utils/date.ts`, URL query string desteği, `CalendarActivity.test.tsx` (`56/56`) ve dokümantasyon güncellemeleri.
 
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 5, dal: `feature/phase-5-plans-activities`): `Activity` ve `ActivityItem` domain/EF Core modelleri, `AddActivities` PostgreSQL migration (nullable unique `PlanId` index + `(UserId, ActivityDate)` index), `PlanService`/`PlansController` (`/api/plans`, `/cancel`), `ActivityService`/`ActivitiesController` (`/api/activities`, atomik transaction + `409` çift kayıt engeli + silmede planı `Planned` durumuna döndürme + snapshot) ve `T03`/`T04`/`T09`/`T10`/`T12` testlerinin (`70/70`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 6, dal: `feature/phase-6-stats-api`): `StatsCalculator`, `IStatsService`/`StatsService`, `GET /api/stats?from=&to=` (`StatsController`) tarih aralığı aktivite adedi ve kategori dağılımı API'si ile `T05` birim/entegrasyon testlerinin (`75/75`) geliştirilmesi.
@@ -112,6 +113,14 @@ Kod yazma ve dosya değiştirme.
 - **Faz:** 4 – Programlar (`feature/phase-4-frontend-programs`)
 - **Kullanılan prompt:** Faz 4 Program Yönetimi (Frontend) görev promptu (`/programs`, `/programs/new`, `/programs/:id/edit`, `GET/POST/PUT/DELETE /api/programs`, `ExerciseBrowser` yeniden kullanımı, `1–100` ad ve tekrarlı egzersiz doğrulaması, egzersiz sıralama, onaylı soft-delete arşivleme, `409` Takvim bağlantısı, `404` yönetimi ve `Vitest` testleri).
 - **Sonuç:** `programsApi.ts`, `ConfirmDialog`, `ProgramsPage`, `ProgramFormPage` ve `/programs/:id/edit` rota eşleştirmesi oluşturuldu. İlk test koşusunda `Programs.test.tsx` içinde `getByRole('list', { name: '' })` sorgusunun sayfadaki navigasyon listeleriyle çakışması üzerine sıralı egzersiz listesine erişilebilir `aria-label` eklenip sorgu düzeltildi; ardından `lint` (`0` hata/`0` uyarı), `build` (`62` modül) ve `test:ci` (`5` dosya, `46/46` başarılı) doğrulandı.
+
+### 7. Frontend Takvim Planlama ve Aktivite Kaydı Ekranları (`M05`, `M06`, `US-05`, `US-06`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Ömer Berat Kaygısız (Kişi 1)
+- **YZ aracı:** Antigravity
+- **Faz:** 5 – Plan ve Kayıt (`feature/phase-5-frontend-calendar-activity`)
+- **Kullanılan prompt:** Faz 5 Takvim ve Aktivite Kaydı (Frontend) görev promptu (`/calendar`, `/activities/new`, plan listeleme/oluşturma/iptal, `Planlı`/`Tamamlandı`/`İptal Edildi` ayrımı, planlı ve bağımsız aktivite kaydı, gelecek tarih ve set/tekrar doğrulaması, çift kayıt `409` ve `400`/`401`/`404` yönetimi, `Vitest` testleri).
+- **Sonuç:** `origin/main` üzerindeki Kişi 3 `PlansController`, `ActivitiesController`, `PlanDtos`, `ActivityDtos`, `Activity` ve `ActivityItem` sözleşmeleri doğrulanarak `plansApi.ts`, `activitiesApi.ts`, `utils/date.ts`, `CreatePlanModal`, `CalendarPage` ve `ActivityLogPage` oluşturuldu; `lint` (`0` hata/`0` uyarı), `build` (`68` modül) ve `test:ci` (`6` dosya, `56/56` başarılı) ilk koşuda doğrulandı.
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
