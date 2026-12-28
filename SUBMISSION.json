@@ -2,7 +2,7 @@
   "project_name": "FitTrack - Spor ve Antrenman Takip Sistemi",
   "live_url": "",
   "health_endpoint": "",
-  "repo_url": "",
+  "repo_url": "https://github.com/ArdaKeskekoglu/FitTrack_Project",
   "ci_run_url": "",
   "demo_video_url": "",
   "demo_timestamps": {
@@ -22,25 +22,27 @@
     "Docker",
     "GitHub Actions"
   ],
-  "ai_tools_used": [],
+  "ai_tools_used": [
+    "Antigravity"
+  ],
   "team_members": [
-    {
-      "name": "Yusuf Arda Kaya",
-      "student_id": "",
-      "github_username": "",
-      "role": ""
-    },
     {
       "name": "Ömer Berat Kaygısız",
       "student_id": "",
       "github_username": "",
-      "role": ""
+      "role": "Frontend, UX & Entegrasyon (Kişi 1)"
+    },
+    {
+      "name": "Yusuf Arda Kaya",
+      "student_id": "",
+      "github_username": "",
+      "role": "Backend Çekirdek, Kimlik & Programlar (Kişi 2)"
     },
     {
       "name": "Arda Keşkekoğlu",
       "student_id": "",
-      "github_username": "",
-      "role": ""
+      "github_username": "ArdaKeskekoglu",
+      "role": "Veritabanı, Aktivite/Takvim, Raporlama & DevOps (Kişi 3)"
     }
   ]
 }

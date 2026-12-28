@@ -1,7 +1,10 @@
 # Üç Ana Görev – Ekip İş Bölümü
-Ekip: Yusuf Arda Kaya, Ömer Berat Kaygısız, Arda Keşkekoğlu. İsimler görevlerle eşleştirilmemiştir; üyeler kendileri seçer.
+Ekip rol dağılımı (Faz 0'da onaylandı):
+- **Kişi 1:** Ömer Berat Kaygısız
+- **Kişi 2:** Yusuf Arda Kaya
+- **Kişi 3:** Arda Keşkekoğlu
 
-## Kişi 1 – Frontend, kullanıcı deneyimi ve entegrasyon
+## Kişi 1 (Ömer Berat Kaygısız) – Frontend, kullanıcı deneyimi ve entegrasyon
 - React + TypeScript + Tailwind mobil uyumlu sayfa iskeleti; navigasyon, form doğrulaması, loading/empty/error durumları.
 - Giriş/profil, dashboard, egzersiz kütüphanesi, program oluşturma, takvim, aktivite kaydı ve geçmiş ekranları.
 - Kişi 2 ve 3 ile API DTO sözleşmeleri; önce mock, sonra gerçek API entegrasyonu.
@@ -10,7 +13,7 @@ Ekip: Yusuf Arda Kaya, Ömer Berat Kaygısız, Arda Keşkekoğlu. İsimler göre
 - Teslim: tüm MVP ekranları, API entegrasyonu, frontend testleri ve lint/build.
 - Örnek Issue: UI-01 temel layout; UI-02 auth; UI-03 program/kütüphane; UI-04 takvim/aktivite; UI-05 dashboard; UI-06 test.
 
-## Kişi 2 – Backend çekirdeği, kimlik ve program yönetimi
+## Kişi 2 (Yusuf Arda Kaya) – Backend çekirdeği, kimlik ve program yönetimi
 - ASP.NET Core solution, ortak DTO/ProblemDetails, dependency injection, Identity/JWT ve sahiplik güvenlik altyapısı.
 - Auth, profil, program CRUD ve program-egzersiz kuralları; arşivleme ve erişim kontrolü.
 - Kişi 3 ile ortak EF Core model/migration sözleşmesi; auth ve program entity/service/controller'ları.
@@ -19,7 +22,7 @@ Ekip: Yusuf Arda Kaya, Ömer Berat Kaygısız, Arda Keşkekoğlu. İsimler göre
 - Teslim: auth ve program API'leri, ortak backend iskeleti, güvenlik ve ilgili testler.
 - Örnek Issue: BE-01 API; BE-02 auth; BE-03 program; BE-04 sahiplik; BE-05 test.
 
-## Kişi 3 – Veritabanı, aktivite/takvim, raporlama ve DevOps
+## Kişi 3 (Arda Keşkekoğlu) – Veritabanı, aktivite/takvim, raporlama ve DevOps
 - PostgreSQL/EF Core ortak veri modeli ve migration sorumlusu; DB seed ve kategori/egzersiz kütüphanesi.
 - Plan/takvim, gerçekleşen aktivite ve istatistik API'leri; işlem bütünlüğü, çift kayıt önleme, geçmiş snapshot.
 - İlgili xUnit birim ve PostgreSQL entegrasyon testleri.
