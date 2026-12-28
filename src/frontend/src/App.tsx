@@ -10,6 +10,8 @@ import {
 import { useAuth } from '@/app/useAuth';
 import { useNavigation } from '@/app/useNavigation';
 import { AppShell } from '@/components/layout/AppShell';
+import { ActivityLogPage } from '@/pages/ActivityLogPage';
+import { CalendarPage } from '@/pages/CalendarPage';
 import { ExerciseLibraryPage } from '@/pages/ExerciseLibraryPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
@@ -61,6 +63,10 @@ function ActivePageView() {
     pageContent = <ProgramsPage />;
   } else if (route.path === '/programs/new') {
     pageContent = <ProgramFormPage mode="create" />;
+  } else if (route.path === '/calendar') {
+    pageContent = <CalendarPage />;
+  } else if (route.path === '/activities/new') {
+    pageContent = <ActivityLogPage />;
   }
 
   return <AppShell>{pageContent}</AppShell>;

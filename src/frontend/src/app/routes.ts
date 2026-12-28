@@ -141,6 +141,14 @@ function stripQuery(pathname: string): string {
   return pathOnly.length > 1 ? pathOnly.replace(/\/+$/, '') : '/';
 }
 
+export function getSearchParams(pathWithQuery: string): URLSearchParams {
+  const queryIndex = pathWithQuery.indexOf('?');
+  if (queryIndex === -1) {
+    return new URLSearchParams();
+  }
+  return new URLSearchParams(pathWithQuery.slice(queryIndex + 1));
+}
+
 export function matchProgramEditPath(pathname: string): string | null {
   const normalized = stripQuery(pathname);
   const match = /^\/programs\/([^/]+)\/edit$/.exec(normalized);

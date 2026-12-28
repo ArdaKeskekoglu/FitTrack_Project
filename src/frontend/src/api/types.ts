@@ -81,3 +81,56 @@ export interface UpdateProgramRequest {
   name: string;
   exerciseIds: string[];
 }
+
+export type PlanStatus = 'Planned' | 'Completed' | 'Cancelled';
+
+export interface PlanDto {
+  id: string;
+  programId: string;
+  programName: string;
+  plannedDate: string;
+  status: PlanStatus;
+}
+
+export interface CreatePlanRequest {
+  programId: string;
+  plannedDate: string;
+}
+
+export interface PlanFilterQuery {
+  from?: string;
+  to?: string;
+}
+
+export interface ActivityItemRequest {
+  exerciseId: string;
+  sets?: number | null;
+  repetitions?: number | null;
+}
+
+export interface CreateActivityRequest {
+  planId?: string | null;
+  activityDate: string;
+  title: string;
+  notes?: string;
+  items: ActivityItemRequest[];
+}
+
+export interface ActivityItemDto {
+  id: string;
+  exerciseId: string;
+  exerciseNameSnapshot: string;
+  categorySnapshot: string;
+  sets: number | null;
+  repetitions: number | null;
+  sortOrder: number;
+}
+
+export interface ActivityDto {
+  id: string;
+  planId: string | null;
+  activityDate: string;
+  titleSnapshot: string;
+  notes: string;
+  items: ActivityItemDto[];
+}

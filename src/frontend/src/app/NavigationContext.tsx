@@ -14,12 +14,14 @@ export function NavigationProvider({
     if (initialPath) {
       return initialPath;
     }
-    return window.location.pathname || '/';
+    return `${window.location.pathname || '/'}${window.location.search || ''}`;
   });
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname || '/');
+      setCurrentPath(
+        `${window.location.pathname || '/'}${window.location.search || ''}`,
+      );
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -27,7 +29,8 @@ export function NavigationProvider({
 
   const navigate = useCallback((to: string) => {
     setCurrentPath(to);
-    if (window.location.pathname !== to) {
+    const currentFull = `${window.location.pathname}${window.location.search}`;
+    if (currentFull !== to) {
       window.history.pushState({}, '', to);
     }
   }, []);
