@@ -4,11 +4,11 @@
 FitTrack, spor aktivitelerini ve kişisel antrenman programlarını düzenlemek, gerçekleşen aktiviteleri kaydetmek ve geçmişi takvim üzerinden incelemek için mobil uyumlu bir full stack web uygulamasıdır. Kullanıcıya otomatik antrenman reçetesi, vücut ölçüsü hedefi veya sağlık tavsiyesi sunmaz.
 
 ## Ekip
-- Yusuf Arda Kaya
-- Ömer Berat Kaygısız
-- Arda Keşkekoğlu
+- **Ömer Berat Kaygısız** – Kişi 1: Frontend, kullanıcı deneyimi ve entegrasyon
+- **Yusuf Arda Kaya** – Kişi 2: Backend çekirdeği, kimlik ve program yönetimi
+- **Arda Keşkekoğlu** – Kişi 3: Veritabanı, aktivite/takvim, raporlama ve DevOps
 
-Görevler isimlere atanmamıştır. Ekip, [üç ana görev](docs/05_GOREV_DAGILIMI.md) arasından seçim yapacaktır.
+Detaylı sorumluluklar için [üç ana görev](docs/05_GOREV_DAGILIMI.md) belgesine bakınız.
 
 ## Teknoloji
 React + TypeScript + Tailwind CSS; ASP.NET Core Web API (.NET 10 hedefi); EF Core + PostgreSQL; ASP.NET Core Identity + JWT; xUnit, Vitest, ESLint ve .NET analizörleri; Docker Compose; GitHub Actions. YZ destekli geliştirme için Antigravity veya ekibin gerçekten kullandığı uygun araç.
