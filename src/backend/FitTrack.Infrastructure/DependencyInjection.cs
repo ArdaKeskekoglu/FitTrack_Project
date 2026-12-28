@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IExerciseAccessPolicy, ExerciseAccessPolicy>();
+        services.AddScoped<IExerciseLibraryService, ExerciseLibraryService>();
         services.AddScoped<IProgramService, ProgramService>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
