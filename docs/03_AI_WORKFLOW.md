@@ -5,6 +5,7 @@
 - **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 0 – Proje Hazırlığı, dal: `feature/phase-0-ui-ux-log`, PR #2): **FitTrack Frontend UI/UX ve Kullanıcı Akışları** — PRD ve mimariye uygun frontend ekranlarının, kullanıcı akışlarının ve ortak bileşenlerin belirlenmesi (11 ekran grubu, navigasyon yapısı, kullanıcı akışları, Loading/Empty/Error/Success/Validation durumları, mobil/masaüstü düzeni ve ortak bileşenler). Beş maddelik düzeltme için takip promptu sonrasında tasarım PRD kapsamına uygun şekilde netleştirildi; kod değişikliği yapılmadı.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 1, dal: `feature/phase-1-backend-skeleton`, PR #3): Katmanlı `.NET 10` backend çözüm iskeleti (`FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, token tabanlı `ICurrentUser` sahiplik sözleşmesi, `/health` uç noktası ve `xUnit` birim/entegrasyon testlerinin geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 2, dal: `feature/phase-2-auth-identity`, PR #4): `ASP.NET Core Identity` (`ApplicationUser`, `FitTrackDbContext`) parola hashleme, kısa ömürlü `JWT` kimlik doğrulama, `POST /api/auth/register`, `POST /api/auth/login`, `GET/PATCH /api/me` uç noktaları ve `T06`/`T07` birim/entegrasyon testlerinin geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 3, dal: `feature/phase-3-exercise-access-contract`, PR #5): `Category` ve `Exercise` ortak domain/EF Core veri sözleşmesi, genel ve özel egzersiz sahiplik görünürlük politikası (`IExerciseAccessPolicy`, `WhereAccessibleTo`) ve çapraz kullanıcı izolasyon testlerinin geliştirilmesi.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
@@ -79,6 +80,13 @@ Kod yazma ve dosya değiştirme.
 - **YZ aracı:** Antigravity
 - **Faz:** 2 – Kimlik (`feature/phase-2-auth-identity`, PR #4)
 - **Sonuç:** `FitTrackDbContext` (bağımsız migration üretmeden Kişi 3 ile uyumlu), `AuthService`, `ProfileService`, `JwtSigningKeyProvider`, `JwtTokenGenerator`, `AuthController` ve `MeController` geliştirildi; Kişi 1'in beklediği parola ve kayıt sonrası token DTO sözleşmesi `docs/02_ARCHITECTURE.md` içine işlendi; toplam `36/36` `xUnit` testi geçti.
+
+### 4. Egzersiz Kütüphanesi Ortak Veri ve Sahiplik Erişim Sözleşmesi
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 3 – Kütüphane (`feature/phase-3-exercise-access-contract`, PR #5)
+- **Sonuç:** Genel (`OwnerId == null`) ve özel (`OwnerId == userId`) egzersiz erişim kuralları, `DeleteBehavior.Restrict` yabancı anahtar bütünlüğü ve başka kullanıcıya ait özel egzersiz ID'lerinde bilgi sızdırmayan `404` maskelemesi birim ve entegrasyon testleriyle (`45/45`) doğrulandı.
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.

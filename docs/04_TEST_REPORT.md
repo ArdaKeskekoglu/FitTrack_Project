@@ -44,6 +44,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet restore src/backend/FitTrack.sln`, `dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`36` test çalıştırıldı, `36` başarılı, `0` başarısız** (`0` derleme uyarısı, `0` güvenlik açığı). `ConnectionStrings__Test` tanımlı olduğunda gerçek PostgreSQL, tanımlı olmadığında ilişkisel bellek içi SQLite üzerinde koşar.
   - Kapsanan yeni senaryolar (`T06`, `T07`, `US-01`, `M01`): Kayıt ve giriş (`201`/`200`), `Identity` PBKDF2 parola hash doğrulaması (düz metin saklanmama), büyük/küçük harf duyarsız yinelenen e-posta (`409 Conflict`), yanlış parola/bilinmeyen e-posta kullanıcı sızdırmayan `401`, eksik/tahrif edilmiş/süresi dolmuş (`30 dk`) JWT ile `/api/me` erişim reddi (`401`), `GET/PATCH /api/me` ve sahte `userId` alanına karşı oturum sahibi izolasyonu.
+- **Faz 3 Kütüphane Ortak Erişim Sözleşmesi (2026-12-28, dal: `feature/phase-3-exercise-access-contract`):**
+  - Çalıştırılan komutlar: `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`45` test çalıştırıldı, `45` başarılı, `0` başarısız** (`0` derleme uyarısı, `0` güvenlik açığı).
+  - Kapsanan yeni senaryolar: `Category` ve `Exercise` alan doğrulamaları, genel egzersizlerin tüm oturumlu kullanıcılara açık olması, özel egzersizlerin yalnızca sahibine görünmesi (`WhereAccessibleTo`), başka kullanıcıya ait özel egzersiz ID'sinin bilinmeyen ID ile aynı `404` istisnasıyla maskelenmesi ve ilişkisel `DeleteBehavior.Restrict` kategori silme koruması.
 
 ## Bilinen Kısıtlar
 Harici spor cihazı, sağlık değerlendirmesi ve otomatik öneri yok. Ücretsiz host kaynakları, migration ve HTTPS erken doğrulanacak. Tarayıcı / mobil uyumluluk manuel smoke test ile kontrol edilecek.
