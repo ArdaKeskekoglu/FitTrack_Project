@@ -17,6 +17,7 @@
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 6, dal: `feature/phase-6-stats-api`): `StatsCalculator`, `IStatsService`/`StatsService`, `GET /api/stats?from=&to=` (`StatsController`) tarih aralığı aktivite adedi ve kategori dağılımı API'si ile `T05` birim/entegrasyon testlerinin (`75/75`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 7, dal: `feature/phase-7-deploy-readiness`): Bulut PostgreSQL URI desteği (`PostgreSqlConnectionStringNormalizer` + `DATABASE_URL` yedeği), HTTPS ters vekil (`UseForwardedHeaders`) yapılandırması, `README.md` Render + Neon canlıya alma rehberi ve birim testlerinin (`81/81`) eklenmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 5, dal: `feature/phase-5-api-review-tests`): Kişi 1 ve Kişi 3'ün birleştirilen Faz 5–7 kodlarının API sözleşmesi/sahiplik incelemesi, `ActivityService` içinde arşivlenmiş programa bağlı tamamlanmış aktivite silindiğinde aktif plan canlanmasını önleyen `Cancelled` geçişi ve veritabanı erişimi öncesi ön doğrulama düzeltmesi ile modüller arası entegrasyon testlerinin (`84/84`) geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 6, dal: `feature/phase-6-authz-negative-regression`): JWT algoritma sabitlemesi (`ValidAlgorithms = [HmacSha256]`), `403 ProblemDetails` hata kodu eşlemesi ve tüm korunan 19 API uç noktası genelinde yetkisiz erişim (`401`), sahte JWT vektörleri, sahte `userId`/`ownerId` enjeksiyonu, IDOR varlık maskelemesi (`404`) ve sınır değer negatif regresyon test paketinin (`107/107`) geliştirilmesi.
 
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
@@ -130,6 +131,14 @@ Kod yazma ve dosya değiştirme.
 - **Faz:** 5 – Plan ve Kayıt (`feature/phase-5-api-review-tests`)
 - **Kullanılan prompt:** *"Şimdi GitHub'dan son versiyonları al ve kaldığımız yerden devam edelim."*
 - **Sonuç:** `origin/main` üzerindeki Kişi 1 ve Kişi 3 geliştirmeleri çekilip tüm API uç noktaları ve frontend DTO sözleşmeleri çapraz incelendi. İki gerçek uç durum düzeltildi: (1) tamamlanmış aktivite kaydından sonra arşivlenen bir programın bağlı aktivitesi silindiğinde planın arşivli program üzerinde tekrar `Planned` durumuna dönmesi engellenerek `Cancelled` durumuna geçirilmesi sağlandı; (2) `ActivityService` içinde `planId`, gelecek tarih, `title` ve `notes` doğrulamaları veritabanı egzersiz sorgusunun önüne alındı. `CrossModuleProgramPlanActivityReviewTests` ile toplam `84/84` `xUnit` testi doğrulandı.
+
+### 9. Tüm Modüller Genelinde Yetkilendirme, IDOR Maskeleme ve Negatif Regresyon Paketi (`T07`, `T08`, `T12`, `BE-04`, `BE-05`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 6 – Rapor ve Entegrasyon (`feature/phase-6-authz-negative-regression`)
+- **Kullanılan prompt:** *"geçelim"* (Faz 5 dalını pushlayıp Faz 6 yetki ve negatif regresyon görevine geçiş onayı)
+- **Sonuç:** `TokenValidationParameters.ValidAlgorithms` yalnızca `HS256` kabul edecek şekilde sertleştirildi, `ProblemDetailsSetup` içine `403` `forbidden` eşlemesi eklendi ve `AuthorizationAndNegativeRegressionTests` ile 19 korunan uç noktanın tamamında token'sız erişim (`401`), 9 farklı bozuk/algoritma-şaşırtmalı (`alg:none`, `HS384`, yanlış `iss`/`aud`/anahtar, geçersiz `sub`) JWT saldırı vektörü, tüm yazma uç noktalarında istemci `userId`/`ownerId` enjeksiyonunun yok sayılması, IDOR denemelerinde var olmayan kayıtla birebir aynı `404` `detail` yanıtının dönmesi ve sınır uzunluk/bozuk JSON negatif vakaları toplam `107/107` geçen `xUnit` testiyle doğrulandı.
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.

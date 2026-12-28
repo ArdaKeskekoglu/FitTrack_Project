@@ -92,6 +92,7 @@ public static class DependencyInjection
                         ValidIssuer = settings.Issuer,
                         ValidateAudience = true,
                         ValidAudience = settings.Audience,
+                        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                         ValidateLifetime = true,
                         ClockSkew = TimeSpan.FromSeconds(15),
                         LifetimeValidator = (notBefore, expires, _, _) =>
