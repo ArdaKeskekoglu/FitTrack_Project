@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Npgsql;
 
 namespace FitTrack.Tests.Integration;
 
@@ -24,7 +25,9 @@ public sealed class ControllableTimeProvider : TimeProvider
 public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string EphemeralTestJwtSecret = "ephemeral-integration-test-jwt-secret-key-min-32-bytes";
+    private readonly string _isolatedPostgresDatabaseName = $"fittrack_test_{Guid.NewGuid():N}";
     private SqliteConnection? _sqliteConnection;
+    private string? _isolatedPostgresConnectionString;
 
     public ControllableTimeProvider TimeProvider { get; } = new();
 
@@ -32,11 +35,33 @@ public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Pr
     {
         using var scope = Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<FitTrackDbContext>();
+        if (dbContext.Database.IsNpgsql())
+        {
+            await dbContext.Database.MigrateAsync();
+            return;
+        }
+
         await dbContext.Database.EnsureCreatedAsync();
     }
 
     public new async Task DisposeAsync()
     {
+        if (!string.IsNullOrWhiteSpace(_isolatedPostgresConnectionString))
+        {
+            try
+            {
+                using var scope = Services.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<FitTrackDbContext>();
+                using var poolConnection = new NpgsqlConnection(_isolatedPostgresConnectionString);
+                NpgsqlConnection.ClearPool(poolConnection);
+                await dbContext.Database.EnsureDeletedAsync();
+            }
+            catch (NpgsqlException)
+            {
+                // Best-effort cleanup of ephemeral per-test PostgreSQL database.
+            }
+        }
+
         if (_sqliteConnection is not null)
         {
             await _sqliteConnection.DisposeAsync();
@@ -56,17 +81,29 @@ public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Pr
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(TimeProvider);
 
-            var externalPostgresTestConnection = Environment.GetEnvironmentVariable("ConnectionStrings__Test");
-            if (!string.IsNullOrWhiteSpace(externalPostgresTestConnection))
-            {
-                return;
-            }
-
             services.RemoveAll<DbContextOptions<FitTrackDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<FitTrackDbContext>>();
 
-            _sqliteConnection = new SqliteConnection("DataSource=:memory:");
-            _sqliteConnection.Open();
+            var externalPostgresTestConnection = Environment.GetEnvironmentVariable("ConnectionStrings__Test");
+            if (!string.IsNullOrWhiteSpace(externalPostgresTestConnection))
+            {
+                var connectionBuilder = new NpgsqlConnectionStringBuilder(externalPostgresTestConnection)
+                {
+                    Database = _isolatedPostgresDatabaseName
+                };
+
+                _isolatedPostgresConnectionString = connectionBuilder.ConnectionString;
+
+                services.AddDbContext<FitTrackDbContext>(options =>
+                    options.UseNpgsql(_isolatedPostgresConnectionString));
+                return;
+            }
+
+            if (_sqliteConnection is null)
+            {
+                _sqliteConnection = new SqliteConnection("DataSource=:memory:");
+                _sqliteConnection.Open();
+            }
 
             services.AddDbContext<FitTrackDbContext>(options =>
                 options.UseSqlite(_sqliteConnection));
