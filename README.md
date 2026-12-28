@@ -24,6 +24,17 @@ dotnet build src/backend/FitTrack.sln --no-restore
 dotnet test tests/backend/FitTrack.Tests.csproj
 ```
 
+Faz 1 (Kişi 1 kapsamı) doğrultusunda `React + TypeScript + Tailwind CSS + Vite` frontend uygulama iskeleti (`src/frontend/`), masaüstü ve mobil responsive `AppShell` navigasyonu, ortak UI ve temel form doğrulama bileşenleri (`Button`, `FormField`, `StatusBadge`, `LoadingState`, `EmptyState`, `ErrorBanner`, `SuccessBanner`), `ESLint` ve `Vitest + React Testing Library` test altyapısı (`tests/frontend/`) kurulmuştur. Gerçek API entegrasyonu ve modül ekranları (Kimlik, Kütüphane, Programlar, Takvim/Aktivite, Dashboard/İstatistikler) sonraki fazlarda geliştirilecektir.
+
+Yerelde frontend geliştirme ve doğrulaması için:
+```bash
+npm --prefix src/frontend ci
+npm --prefix src/frontend run dev
+npm --prefix src/frontend run lint
+npm --prefix src/frontend run build
+npm --prefix src/frontend run test:ci
+```
+
 - [Gereksinimler](docs/01_PRD.md)
 - [Mimari / ERD / API / ADR](docs/02_ARCHITECTURE.md)
 - [YZ kullanım günlüğü](docs/03_AI_WORKFLOW.md)
