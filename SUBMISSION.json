@@ -1,7 +1,7 @@
 {
   "project_name": "FitTrack - Spor ve Antrenman Takip Sistemi",
-  "live_url": "",
-  "health_endpoint": "",
+  "live_url": "https://fittrack-project-2us0.onrender.com",
+  "health_endpoint": "https://fittrack-project-2us0.onrender.com/health",
   "repo_url": "https://github.com/ArdaKeskekoglu/FitTrack_Project",
   "ci_run_url": "https://github.com/ArdaKeskekoglu/FitTrack_Project/actions/runs/52373602624",
   "demo_video_url": "",
