@@ -14,7 +14,7 @@ Detaylı sorumluluklar için [üç ana görev](docs/05_GOREV_DAGILIMI.md) belges
 React + TypeScript + Tailwind CSS; ASP.NET Core Web API (.NET 10 hedefi); EF Core + PostgreSQL; ASP.NET Core Identity + JWT; xUnit, Vitest, ESLint ve .NET analizörleri; Docker Compose; GitHub Actions. YZ destekli geliştirme için Antigravity veya ekibin gerçekten kullandığı uygun araç.
 
 ## Başlangıç
-Faz 1 kapsamında katmanlı backend çözümü (`src/backend/FitTrack.sln`: `FitTrack.Domain`, `FitTrack.Application`, `FitTrack.Infrastructure`, `FitTrack.Api`), merkezi `ProblemDetails` hata yönetimi, `/health` uç noktası ve `xUnit` test projesi (`tests/backend/FitTrack.Tests.csproj`) oluşturulmuştur. Tam `docker compose up --build` ve tam CI hattının yeşil çalışması için Kişi 1 (React frontend iskeleti) ve Kişi 3 (PostgreSQL/EF Core altyapısı) Faz 1 çıktılarının da birleştirilmesi gerekmektedir.
+Faz 1 ve Faz 2 kapsamında katmanlı backend çözümü (`src/backend/FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, `/health` uç noktası, `ASP.NET Core Identity` + `JWT` kimlik/profil API'leri (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/me`, `PATCH /api/me`), `FitTrackDbContext` kimlik veri modeli ve `xUnit` test projesi (`tests/backend/FitTrack.Tests.csproj`) oluşturulmuştur. Migration koordinasyonu görev paylaşımı gereği Kişi 3'te olduğundan bağımsız migration dosyası üretilmemiştir; tam `docker compose up --build` ve tam CI hattının yeşil çalışması için Kişi 1 (React frontend) ve Kişi 3 (PostgreSQL migration/diğer modüller) çıktılarının birleştirilmesi gerekmektedir.
 
 Yerelde backend doğrulaması için:
 ```bash

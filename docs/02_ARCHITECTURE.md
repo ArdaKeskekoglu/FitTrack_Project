@@ -112,6 +112,11 @@ JSON API; korunan uç noktalarda Authorization: Bearer token. Ana hata formatı 
 
 Oluşturma örnekleri: POST /api/programs {name, exerciseIds}; POST /api/plans {programId, plannedDate}; POST /api/activities {planId?, activityDate, title, notes?, items:[{exerciseId, sets?, repetitions?}]}. Planlı kayıt oluşturulunca plan tamamlanır; bağlı kayıt silinince plan tekrar planlı duruma geçer. İptal edilmiş plan tamamlanamaz; tamamlanmış plan iptal edilemez. Bu geçişler transaction ile atomik uygulanır. Tarih filtresi iki uç dahil. Çıkışta token istemci belleğinden silinir, süresi kısa tutulur; gerçek üretim tehdidi ve token yenileme ihtiyacı belgelenir. Token localStorage'a yazılmamalı. Swagger/OpenAPI geliştirme aşamasında güncel tutulur.
 
+Kimlik ve profil DTO sözleşmesi (Faz 2'de kesinleştirildi):
+- `POST /api/auth/register`: İstek `{ email, password, displayName }`. Kurallar: `email` geçerli biçimde en fazla 256 karakter (küçük harfe normalize edilir, yinelenen kayıt `409 Conflict`), `displayName` kırpılmış `1–100` karakter, `password` `8–128` karakter ve en az 1 harf + 1 rakam (`ASP.NET Core Identity` PBKDF2 ile hashlenir). Başarılı kayıt `201 Created` ile doğrudan `{ accessToken, expiresAtUtc, user: { id, email, displayName } }` döndürür (kayıt sonrası ek giriş isteği gerekmez).
+- `POST /api/auth/login`: İstek `{ email, password }`; `200 OK` ile aynı `AuthResponse` gövdesini döndürür. Yanlış parola veya bulunmayan e-posta aynı `401 Unauthorized` `ProblemDetails` mesajıyla reddedilir.
+- `GET /api/me` ve `PATCH /api/me`: `Authorization: Bearer <token>` zorunludur (`varsayılan süre: 30 dk`). `PATCH /api/me` yalnızca `{ displayName }` (`1–100` karakter) kabul eder; kullanıcı kimliği yalnızca doğrulanmış JWT `sub`/`NameIdentifier` claim'inden okunur.
+
 ## Mimari Kararlar (ADR)
 ### ADR-01: Katmanlı monolit
 - Bağlam: 3 kişi ve 4–5 hafta; koordinasyon ve deployment basit kalmalı.

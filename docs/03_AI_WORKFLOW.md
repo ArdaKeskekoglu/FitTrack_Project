@@ -3,12 +3,15 @@
 ## Kullanılan YZ Araçları
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 0, dal: `feature/phase-0-prep`): Proje dokümanları ve ders ödev isterlerinin analizi, rol paylaşımının belgelere işlenmesi ve yerel ortam araç kontrolü.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 1, dal: `feature/phase-1-backend-skeleton`): Katmanlı `.NET 10` backend çözüm iskeleti (`FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, token tabanlı `ICurrentUser` sahiplik sözleşmesi, `/health` uç noktası ve `xUnit` birim/entegrasyon testlerinin geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 2, dal: `feature/phase-2-auth-identity`): `ASP.NET Core Identity` (`ApplicationUser`, `FitTrackDbContext`) parola hashleme, kısa ömürlü `JWT` kimlik doğrulama, `POST /api/auth/register`, `POST /api/auth/login`, `GET/PATCH /api/me` uç noktaları ve `T06`/`T07` birim/entegrasyon testlerinin geliştirilmesi.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
 ## Başarılı Prompt Örnekleri
 1. **Gerçekleşen (Faz 1 – Kişi 2, dal: `feature/phase-1-backend-skeleton`):** *"Ödev isterlerini ve repodaki mimari/görev dağılımı belgelerini inceleyerek Kişi 2 (Yusuf Arda Kaya) görevlerini faz faz ilerlet."*
    - **Sonuç:** `AGENTS.md`, `Dockerfile` ve `.github/workflows/ci.yml` yollarıyla birebir uyumlu `src/backend/FitTrack.sln` (4 katmanlı proje) ve `tests/backend/FitTrack.Tests.csproj` oluşturuldu; `400/401/404/409/500` `ProblemDetails` eşlemesi, gizli veri sızdırmayan hata yakalayıcı, `ICurrentUser` sahiplik sözleşmesi ve `/health` (`200/503`) uç noktası `17/17` geçen `xUnit` testiyle doğrulandı.
+2. **Gerçekleşen (Faz 2 – Kişi 2, dal: `feature/phase-2-auth-identity`):** Faz 1 onayı sonrası Faz 2 kimlik doğrulama, `Identity` parola hashleme, `JWT` üretimi/doğrulaması, `/api/auth/register`, `/api/auth/login`, `GET/PATCH /api/me` ve `T06`/`T07` testlerinin geliştirilmesi.
+   - **Sonuç:** `FitTrackDbContext` (bağımsız migration üretmeden Kişi 3 ile uyumlu), `AuthService`, `ProfileService`, `JwtSigningKeyProvider`, `JwtTokenGenerator`, `AuthController` ve `MeController` geliştirildi; Kişi 1'in beklediği parola ve kayıt sonrası token DTO sözleşmesi `docs/02_ARCHITECTURE.md` içine işlendi; toplam `36/36` `xUnit` testi geçti.
 
 İlerleyen fazlar için planlanan prompt taslakları (uygulandıkça gerçek sonuç ve PR bağlantısı eklenecektir):
 - US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.
@@ -31,3 +34,11 @@ Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgi
 - **Hatanın tespiti ve kanıtı:** `dotnet restore src/backend/FitTrack.sln` çıktısında geçişli `Microsoft.OpenApi 2.0.0` paketi için yüksek önem dereceli `NU1903` (`GHSA-v5pm-xwqc-g5wc`) uyarısı görüldü ve `dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive` ile teyit edildi.
 - **İnsan müdahalesi veya düzeltme:** Paket sürümleri güncel güvenlik yamalı `10.0.16` sürümüne yükseltildi.
 - **Tekrar testi ve gerçek sonuç:** Yeniden çalıştırılan `dotnet restore` ve `--vulnerable --include-transitive` taramasında 5 projenin tamamında `0` güvenlik açığı ve `0` uyarı doğrulandı.
+
+### Olay 3: Faz 2 `Npgsql` Geçişli `Microsoft.Bcl.Cryptography` Güvenlik Uyarısı ve Nullable DTO Akışı
+- **Tarih / kişi / araç:** 2026-12-28 / Yusuf Arda Kaya (Kişi 2) / Antigravity
+- **İlgili Faz ve Dal:** Faz 2 – Kimlik (`BE-02`), `feature/phase-2-auth-identity`
+- **Prompt ve YZ çıktısının özeti:** Faz 2'de `Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4` eklendi ve tutarlı Türkçe doğrulama mesajları için istek DTO alanları nullable (`string?`) yapıldı.
+- **Hatanın tespiti ve kanıtı:** Doğrulama koşusunda `36/36` test geçmesine rağmen `dotnet list package --vulnerable --include-transitive` çıktısında geçişli `Microsoft.Bcl.Cryptography 10.0.2` için `NU1903` (`GHSA-jhxf-6qff-p2jg`) ve `AuthService.cs` içinde iki adet `CS8604` derleyici uyarısı tespit edildi.
+- **İnsan müdahalesi veya düzeltme:** `FitTrack.Infrastructure.csproj` içine güvenlik yamalı `Microsoft.Bcl.Cryptography 10.0.16` doğrudan referans eklendi; `AuthInputValidator` metotlarının doğrulanmış `Password` değerini tuple içinde döndürmesi sağlanarak `CS8604` uyarıları giderildi.
+- **Tekrar testi ve gerçek sonuç:** `dotnet restore`, `--vulnerable --include-transitive`, `dotnet format --verify-no-changes`, `dotnet build` (`0 Uyarı, 0 Hata`) ve `dotnet test` (`36/36` başarılı) doğrulandı.
