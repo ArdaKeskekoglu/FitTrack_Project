@@ -4,6 +4,7 @@
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 0, dal: `feature/phase-0-prep`): Proje dokümanları ve ders ödev isterlerinin analizi, rol paylaşımının belgelere işlenmesi ve yerel ortam araç kontrolü.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 1, dal: `feature/phase-1-backend-skeleton`): Katmanlı `.NET 10` backend çözüm iskeleti (`FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, token tabanlı `ICurrentUser` sahiplik sözleşmesi, `/health` uç noktası ve `xUnit` birim/entegrasyon testlerinin geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 2, dal: `feature/phase-2-auth-identity`): `ASP.NET Core Identity` (`ApplicationUser`, `FitTrackDbContext`) parola hashleme, kısa ömürlü `JWT` kimlik doğrulama, `POST /api/auth/register`, `POST /api/auth/login`, `GET/PATCH /api/me` uç noktaları ve `T06`/`T07` birim/entegrasyon testlerinin geliştirilmesi.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 3, dal: `feature/phase-3-exercise-access-contract`): `Category` ve `Exercise` ortak domain/EF Core veri sözleşmesi, genel ve özel egzersiz sahiplik görünürlük politikası (`IExerciseAccessPolicy`, `WhereAccessibleTo`) ve çapraz kullanıcı izolasyon testlerinin geliştirilmesi.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
@@ -12,6 +13,8 @@ Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgi
    - **Sonuç:** `AGENTS.md`, `Dockerfile` ve `.github/workflows/ci.yml` yollarıyla birebir uyumlu `src/backend/FitTrack.sln` (4 katmanlı proje) ve `tests/backend/FitTrack.Tests.csproj` oluşturuldu; `400/401/404/409/500` `ProblemDetails` eşlemesi, gizli veri sızdırmayan hata yakalayıcı, `ICurrentUser` sahiplik sözleşmesi ve `/health` (`200/503`) uç noktası `17/17` geçen `xUnit` testiyle doğrulandı.
 2. **Gerçekleşen (Faz 2 – Kişi 2, dal: `feature/phase-2-auth-identity`):** Faz 1 onayı sonrası Faz 2 kimlik doğrulama, `Identity` parola hashleme, `JWT` üretimi/doğrulaması, `/api/auth/register`, `/api/auth/login`, `GET/PATCH /api/me` ve `T06`/`T07` testlerinin geliştirilmesi.
    - **Sonuç:** `FitTrackDbContext` (bağımsız migration üretmeden Kişi 3 ile uyumlu), `AuthService`, `ProfileService`, `JwtSigningKeyProvider`, `JwtTokenGenerator`, `AuthController` ve `MeController` geliştirildi; Kişi 1'in beklediği parola ve kayıt sonrası token DTO sözleşmesi `docs/02_ARCHITECTURE.md` içine işlendi; toplam `36/36` `xUnit` testi geçti.
+3. **Gerçekleşen (Faz 3 – Kişi 2, dal: `feature/phase-3-exercise-access-contract`):** *"pushla ve eşitle sonra faz 3e başla"* — Faz 3 kütüphane ortak erişim sözleşmesi kapsamında Kişi 3'ün egzersiz API/seed modülüne müdahale etmeden ortak `Category`/`Exercise` varlıklarının, EF Core ilişkisel kurallarının ve `IExerciseAccessPolicy` sahiplik izolasyonunun kurulması.
+   - **Sonuç:** Genel (`OwnerId == null`) ve özel (`OwnerId == userId`) egzersiz erişim kuralları, `DeleteBehavior.Restrict` yabancı anahtar bütünlüğü ve başka kullanıcıya ait özel egzersiz ID'lerinde bilgi sızdırmayan `404` maskelemesi birim ve entegrasyon testleriyle doğrulandı.
 
 İlerleyen fazlar için planlanan prompt taslakları (uygulandıkça gerçek sonuç ve PR bağlantısı eklenecektir):
 - US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.

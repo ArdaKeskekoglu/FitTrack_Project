@@ -1,0 +1,22 @@
+using FitTrack.Domain.Exercises;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace FitTrack.Infrastructure.Persistence.Configurations;
+
+public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
+{
+    public void Configure(EntityTypeBuilder<Category> builder)
+    {
+        builder.ToTable("Categories");
+
+        builder.HasKey(category => category.Id);
+
+        builder.Property(category => category.Name)
+            .IsRequired()
+            .HasMaxLength(Category.MaxNameLength);
+
+        builder.HasIndex(category => category.Name)
+            .IsUnique();
+    }
+}

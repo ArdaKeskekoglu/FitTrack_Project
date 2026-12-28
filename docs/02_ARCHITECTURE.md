@@ -117,6 +117,11 @@ Kimlik ve profil DTO sözleşmesi (Faz 2'de kesinleştirildi):
 - `POST /api/auth/login`: İstek `{ email, password }`; `200 OK` ile aynı `AuthResponse` gövdesini döndürür. Yanlış parola veya bulunmayan e-posta aynı `401 Unauthorized` `ProblemDetails` mesajıyla reddedilir.
 - `GET /api/me` ve `PATCH /api/me`: `Authorization: Bearer <token>` zorunludur (`varsayılan süre: 30 dk`). `PATCH /api/me` yalnızca `{ displayName }` (`1–100` karakter) kabul eder; kullanıcı kimliği yalnızca doğrulanmış JWT `sub`/`NameIdentifier` claim'inden okunur.
 
+Egzersiz kütüphanesi ortak veri ve erişim sözleşmesi (Faz 3'te kesinleştirildi):
+- Ortak domain/EF modeli: `Category` (`int Id`, `string Name` `1–100`, tekil) ve `Exercise` (`Guid Id`, `int CategoryId`, `Guid? OwnerId`, `string Name` `1–100`, `string Description` `0–500`). `OwnerId == null` genel kütüphane egzersizidir; `OwnerId != null` yalnızca ilgili kullanıcıya özeldir (`IsCustom = true`).
+- Ortak DTO şemaları (`FitTrack.Application.Exercises.Models`): `CategoryDto { id, name }`, `ExerciseDto { id, categoryId, categoryName, name, description, isCustom }` (kullanıcı GUID'leri dışarı sızdırılmaz), `ExerciseFilterQuery { search?, categoryId? }`, `CreateCustomExerciseRequest { categoryId, name, description? }`.
+- Ortak sahiplik politikası (`IExerciseAccessPolicy` ve `WhereAccessibleTo(userId)`): Hem egzersiz listeleme (`GET /api/exercises` – Kişi 3) hem de program/aktivite doğrulaması (Faz 4/5) aynı filtreyi kullanır; var olmayan veya başka kullanıcıya ait özel egzersiz ID'si istendiğinde varlık sızdırmamak için aynı `404 Not Found` (`ProblemDetails`) döndürülür.
+
 ## Mimari Kararlar (ADR)
 ### ADR-01: Katmanlı monolit
 - Bağlam: 3 kişi ve 4–5 hafta; koordinasyon ve deployment basit kalmalı.
