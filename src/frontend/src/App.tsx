@@ -1,25 +1,62 @@
+import { useEffect } from 'react';
+import { AuthProvider } from '@/app/AuthContext';
+import type { AuthSession } from '@/app/authContextStore';
 import { NavigationProvider } from '@/app/NavigationContext';
-import { resolveRoute } from '@/app/routes';
+import { ROUTE_DEFINITIONS, resolveRoute } from '@/app/routes';
+import { useAuth } from '@/app/useAuth';
 import { useNavigation } from '@/app/useNavigation';
 import { AppShell } from '@/components/layout/AppShell';
+import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { RegisterPage } from '@/pages/RegisterPage';
 
 export interface AppProps {
   initialPath?: string;
+  initialSession?: AuthSession | null;
+}
+
+function isPublicAuthPath(pathname: string): boolean {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
+  return normalized === '/login' || normalized === '/register';
 }
 
 function ActivePageView() {
-  const { currentPath } = useNavigation();
-  const route = resolveRoute(currentPath);
-  return <PlaceholderPage route={route} />;
+  const { currentPath, navigate } = useNavigation();
+  const { isAuthenticated } = useAuth();
+  const isAuthRoute = isPublicAuthPath(currentPath);
+
+  useEffect(() => {
+    if (!isAuthenticated && !isAuthRoute) {
+      navigate('/login');
+    } else if (isAuthenticated && isAuthRoute) {
+      navigate('/');
+    }
+  }, [isAuthenticated, isAuthRoute, navigate]);
+
+  if (!isAuthenticated) {
+    if (currentPath.replace(/\/+$/, '') === '/register') {
+      return <RegisterPage />;
+    }
+    return <LoginPage />;
+  }
+
+  const route = isAuthRoute
+    ? ROUTE_DEFINITIONS['/']
+    : resolveRoute(currentPath);
+
+  return (
+    <AppShell>
+      <PlaceholderPage route={route} />
+    </AppShell>
+  );
 }
 
-export function App({ initialPath }: AppProps) {
+export function App({ initialPath, initialSession = null }: AppProps) {
   return (
     <NavigationProvider initialPath={initialPath}>
-      <AppShell>
+      <AuthProvider initialSession={initialSession}>
         <ActivePageView />
-      </AppShell>
+      </AuthProvider>
     </NavigationProvider>
   );
 }

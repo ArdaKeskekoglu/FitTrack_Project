@@ -7,6 +7,7 @@ import {
   resolveRoute,
   type AppRoutePath,
 } from '@/app/routes';
+import { useAuth } from '@/app/useAuth';
 import { useNavigation } from '@/app/useNavigation';
 
 export interface AppShellProps {
@@ -15,6 +16,7 @@ export interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const { currentPath, navigate } = useNavigation();
+  const { user, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const activeRoute = resolveRoute(currentPath);
 
@@ -158,6 +160,12 @@ export function AppShell({ children }: AppShellProps) {
             </div>
 
             <div className="flex items-center gap-2">
+              {user && (
+                <span className="hidden max-w-[180px] truncate text-sm font-medium text-slate-700 sm:inline">
+                  {user.displayName}
+                </span>
+              )}
+
               <a
                 href="/profile"
                 onClick={(e) => handleLinkClick(e, '/profile')}
@@ -166,6 +174,14 @@ export function AppShell({ children }: AppShellProps) {
               >
                 Profil
               </a>
+
+              <button
+                type="button"
+                onClick={logout}
+                className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 md:inline-flex"
+              >
+                Çıkış Yap
+              </button>
 
               <button
                 type="button"
@@ -320,6 +336,19 @@ export function AppShell({ children }: AppShellProps) {
                   );
                 })}
               </ul>
+
+              <div className="mt-6 border-t border-slate-200 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    logout();
+                  }}
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Çıkış Yap
+                </button>
+              </div>
             </nav>
           </div>
         </div>

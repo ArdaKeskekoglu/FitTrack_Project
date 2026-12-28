@@ -2,10 +2,21 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '@/App';
+import type { AuthSession } from '@/app/authContextStore';
+
+const TEST_SESSION: AuthSession = {
+  accessToken: 'test-in-memory-jwt',
+  expiresAtUtc: '2026-12-28T19:00:00Z',
+  user: {
+    id: '11111111-1111-1111-1111-111111111111',
+    email: 'test@fittrack.local',
+    displayName: 'Test Kullanıcısı',
+  },
+};
 
 describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
-  it('uygulamayı ve Ana Ekran yerleşimini başarıyla render eder', () => {
-    render(<App initialPath="/" />);
+  it('oturumlu kullanıcı için uygulamayı ve Ana Ekran yerleşimini başarıyla render eder', () => {
+    render(<App initialPath="/" initialSession={TEST_SESSION} />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Ana Ekran' }),
@@ -14,10 +25,11 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
     expect(
       screen.getByText('Kayıtlı Programlar ve Son Aktiviteler'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Test Kullanıcısı')).toBeInTheDocument();
   });
 
   it('masaüstü ana navigasyonunda tüm MVP bölümlerini ve hızlı erişim bağlantılarını gösterir', () => {
-    render(<App initialPath="/" />);
+    render(<App initialPath="/" initialSession={TEST_SESSION} />);
 
     const desktopNav = screen.getByRole('navigation', {
       name: 'Masaüstü menü',
@@ -47,7 +59,7 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
   });
 
   it('mobil alt navigasyonda 4 ana sayfa bağlantısı ve Menü düğmesi ile toplam 5 öğe sunar', () => {
-    render(<App initialPath="/" />);
+    render(<App initialPath="/" initialSession={TEST_SESSION} />);
 
     const mobileBottomNav = screen.getByRole('navigation', {
       name: 'Mobil alt navigasyon',
@@ -72,7 +84,7 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
 
   it('mobil açılır menüyü açar, diğer MVP ekranlarını gösterir ve Kapat / Escape ile kapatır', async () => {
     const user = userEvent.setup();
-    render(<App initialPath="/" />);
+    render(<App initialPath="/" initialSession={TEST_SESSION} />);
 
     expect(
       screen.queryByRole('dialog', { name: 'Mobil menü' }),
@@ -103,7 +115,9 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
       ).toBeInTheDocument();
     }
 
-    await user.click(within(drawer).getByRole('button', { name: 'Menüyü kapat' }));
+    await user.click(
+      within(drawer).getByRole('button', { name: 'Menüyü kapat' }),
+    );
     expect(
       screen.queryByRole('dialog', { name: 'Mobil menü' }),
     ).not.toBeInTheDocument();
@@ -121,7 +135,7 @@ describe('App ve Responsive Navigasyon (Faz 1 İskelet)', () => {
 
   it('navigasyon bağlantısına tıklandığında ilgili sayfa iskeletine geçer ve mobil menüyü kapatır', async () => {
     const user = userEvent.setup();
-    render(<App initialPath="/" />);
+    render(<App initialPath="/" initialSession={TEST_SESSION} />);
 
     const mobileBottomNav = screen.getByRole('navigation', {
       name: 'Mobil alt navigasyon',
