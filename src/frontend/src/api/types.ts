@@ -9,6 +9,10 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface UpdateProfileRequest {
+  displayName: string;
+}
+
 export interface UserProfileDto {
   id: string;
   email: string;

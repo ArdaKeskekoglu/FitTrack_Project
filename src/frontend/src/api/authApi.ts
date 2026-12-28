@@ -3,6 +3,7 @@ import type {
   AuthResponse,
   LoginRequest,
   RegisterRequest,
+  UpdateProfileRequest,
   UserProfileDto,
 } from './types';
 
@@ -29,5 +30,15 @@ export function getCurrentProfile(
     method: 'GET',
     authRequired: true,
     accessTokenOverride,
+  });
+}
+
+export function updateCurrentProfile(
+  payload: UpdateProfileRequest,
+): Promise<UserProfileDto> {
+  return apiRequest<UserProfileDto>('/api/me', {
+    method: 'PATCH',
+    body: payload,
+    authRequired: true,
   });
 }

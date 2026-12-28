@@ -18,6 +18,7 @@ import { ExerciseLibraryPage } from '@/pages/ExerciseLibraryPage';
 import { HistoryPage } from '@/pages/HistoryPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { ProgramFormPage } from '@/pages/ProgramFormPage';
 import { ProgramsPage } from '@/pages/ProgramsPage';
 import { RegisterPage } from '@/pages/RegisterPage';
@@ -82,6 +83,8 @@ function ActivePageView() {
     pageContent = <HistoryPage />;
   } else if (route.path === '/stats') {
     pageContent = <StatsPage />;
+  } else if (route.path === '/profile') {
+    pageContent = <ProfilePage />;
   }
 
   return <AppShell>{pageContent}</AppShell>;
