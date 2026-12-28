@@ -2,13 +2,19 @@ import { useEffect } from 'react';
 import { AuthProvider } from '@/app/AuthContext';
 import type { AuthSession } from '@/app/authContextStore';
 import { NavigationProvider } from '@/app/NavigationContext';
-import { ROUTE_DEFINITIONS, resolveRoute } from '@/app/routes';
+import {
+  ROUTE_DEFINITIONS,
+  matchProgramEditPath,
+  resolveRoute,
+} from '@/app/routes';
 import { useAuth } from '@/app/useAuth';
 import { useNavigation } from '@/app/useNavigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { ExerciseLibraryPage } from '@/pages/ExerciseLibraryPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { ProgramFormPage } from '@/pages/ProgramFormPage';
+import { ProgramsPage } from '@/pages/ProgramsPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 
 export interface AppProps {
@@ -44,16 +50,20 @@ function ActivePageView() {
   const route = isAuthRoute
     ? ROUTE_DEFINITIONS['/']
     : resolveRoute(currentPath);
+  const editProgramId = isAuthRoute ? null : matchProgramEditPath(currentPath);
 
-  return (
-    <AppShell>
-      {route.path === '/exercises' ? (
-        <ExerciseLibraryPage />
-      ) : (
-        <PlaceholderPage route={route} />
-      )}
-    </AppShell>
-  );
+  let pageContent = <PlaceholderPage route={route} />;
+  if (editProgramId) {
+    pageContent = <ProgramFormPage mode="edit" programId={editProgramId} />;
+  } else if (route.path === '/exercises') {
+    pageContent = <ExerciseLibraryPage />;
+  } else if (route.path === '/programs') {
+    pageContent = <ProgramsPage />;
+  } else if (route.path === '/programs/new') {
+    pageContent = <ProgramFormPage mode="create" />;
+  }
+
+  return <AppShell>{pageContent}</AppShell>;
 }
 
 export function App({ initialPath, initialSession = null }: AppProps) {

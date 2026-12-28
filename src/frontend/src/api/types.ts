@@ -56,3 +56,28 @@ export interface CreateCustomExerciseRequest {
   name: string;
   description?: string;
 }
+
+export interface ProgramExerciseItemDto {
+  exerciseId: string;
+  categoryId: number;
+  categoryName: string;
+  name: string;
+  isCustom: boolean;
+  sortOrder: number;
+}
+
+export interface ProgramDetailDto {
+  id: string;
+  name: string;
+  exercises: ProgramExerciseItemDto[];
+}
+
+export interface CreateProgramRequest {
+  name: string;
+  exerciseIds: string[];
+}
+
+export interface UpdateProgramRequest {
+  name: string;
+  exerciseIds: string[];
+}

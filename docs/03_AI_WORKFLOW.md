@@ -9,6 +9,7 @@
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 4, dal: `feature/phase-4-programs`): `TrainingProgram`, `ProgramExercise` ve ortak `Plan` domain/EF Core modelleri, `/api/programs` CRUD + soft-delete arşivleme + bağlı gelecek planı (`409 Conflict`) iş kuralları ve `T01`, `T02`, `T04`, `T08`, `T11` birim/entegrasyon testlerinin geliştirilmesi.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 1, dal: `feature/phase-1-db-health-docker`): Gerçek veritabanı sağlık kontrolü (`DatabaseHealthCheck` – `200/503` ve `T13`), `FitTrackDbContextFactory`, ilk PostgreSQL EF Core migration (`InitialSchema`), başlangıçta otomatik PostgreSQL migration yardımcısı (`ApplyFitTrackMigrationsAsync`), yerel `dotnet-ef` araç bildirimi ve `TestDatabaseWebApplicationFactory` PostgreSQL `MigrateAsync` entegrasyonu.
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 3, dal: `feature/phase-3-exercises-api-seed`): İdempotent başlangıç egzersiz kütüphanesi seed'i (`ExerciseLibrarySeeder` – 5 kategori, 16 ortak egzersiz), `IExerciseLibraryService` / `ExerciseLibraryService`, `GET /api/categories`, `GET/POST /api/exercises` uç noktaları ve `xUnit` entegrasyon testlerinin (`60/60`) geliştirilmesi.
+- **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 4 – Program Yönetimi Frontend, dal: `feature/phase-4-frontend-programs`): `ProgramsPage` (`/programs`), `ProgramFormPage` (`/programs/new`, `/programs/:id/edit`), `programsApi.ts`, `ConfirmDialog`, dinamik düzenleme rotası, `ExerciseBrowser` yeniden kullanımı, soft-delete arşivleme (`409` Takvim bağlantısı, `404`), `Programs.test.tsx` (`46/46`) ve dokümantasyon güncellemeleri.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
@@ -97,6 +98,14 @@ Kod yazma ve dosya değiştirme.
 - **YZ aracı:** Antigravity
 - **Faz:** 4 – Programlar (`feature/phase-4-programs`)
 - **Sonuç:** `GET/POST /api/programs` ve `GET/PUT/DELETE /api/programs/{id}` uç noktaları, bileşik anahtarlı `ProgramExercises` sıralama (`SortOrder`) uzlaştırması, başka kullanıcı erişiminde veri değişmeme garantisi (`T08`) ve aktif gelecek plan iptal edilene kadar `409 Conflict` arşivleme koruması (`T11`) dahil toplam `56/56` `xUnit` testiyle doğrulandı.
+
+### 6. Frontend Program Yönetimi Ekranları ve Arşivleme Akışı (`M04`, `US-03`, `US-04`)
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Ömer Berat Kaygısız (Kişi 1)
+- **YZ aracı:** Antigravity
+- **Faz:** 4 – Programlar (`feature/phase-4-frontend-programs`)
+- **Kullanılan prompt:** Faz 4 Program Yönetimi (Frontend) görev promptu (`/programs`, `/programs/new`, `/programs/:id/edit`, `GET/POST/PUT/DELETE /api/programs`, `ExerciseBrowser` yeniden kullanımı, `1–100` ad ve tekrarlı egzersiz doğrulaması, egzersiz sıralama, onaylı soft-delete arşivleme, `409` Takvim bağlantısı, `404` yönetimi ve `Vitest` testleri).
+- **Sonuç:** `programsApi.ts`, `ConfirmDialog`, `ProgramsPage`, `ProgramFormPage` ve `/programs/:id/edit` rota eşleştirmesi oluşturuldu. İlk test koşusunda `Programs.test.tsx` içinde `getByRole('list', { name: '' })` sorgusunun sayfadaki navigasyon listeleriyle çakışması üzerine sıralı egzersiz listesine erişilebilir `aria-label` eklenip sorgu düzeltildi; ardından `lint` (`0` hata/`0` uyarı), `build` (`62` modül) ve `test:ci` (`5` dosya, `46/46` başarılı) doğrulandı.
 
 ### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
