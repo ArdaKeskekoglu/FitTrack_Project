@@ -31,3 +31,28 @@ export interface ProblemDetails {
   traceId?: string;
   errors?: Record<string, string[]>;
 }
+
+export interface CategoryDto {
+  id: number;
+  name: string;
+}
+
+export interface ExerciseDto {
+  id: string;
+  categoryId: number;
+  categoryName: string;
+  name: string;
+  description: string;
+  isCustom: boolean;
+}
+
+export interface ExerciseFilterQuery {
+  search?: string;
+  categoryId?: number | null;
+}
+
+export interface CreateCustomExerciseRequest {
+  categoryId: number;
+  name: string;
+  description?: string;
+}

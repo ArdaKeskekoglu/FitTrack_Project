@@ -2,6 +2,7 @@ export type StatusBadgeVariant =
   | 'planned'
   | 'completed'
   | 'cancelled'
+  | 'custom'
   | 'neutral';
 
 export interface StatusBadgeProps {
@@ -14,6 +15,7 @@ const DEFAULT_LABELS: Record<StatusBadgeVariant, string> = {
   planned: 'Planlı',
   completed: 'Tamamlandı',
   cancelled: 'İptal Edildi',
+  custom: 'Özel',
   neutral: 'Bilgi',
 };
 
@@ -21,6 +23,7 @@ const VARIANT_CLASSES: Record<StatusBadgeVariant, string> = {
   planned: 'bg-sky-50 text-sky-800 border-sky-200',
   completed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   cancelled: 'bg-slate-100 text-slate-700 border-slate-300',
+  custom: 'bg-brand-50 text-brand-800 border-brand-100',
   neutral: 'bg-slate-50 text-slate-700 border-slate-200',
 };
 
