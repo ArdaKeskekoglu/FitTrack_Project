@@ -17,6 +17,12 @@ flowchart LR
 
 Katmanlar: API (controller, auth, DTO, hata yönetimi), Application (kullanım senaryoları), Domain (iş kuralları), Infrastructure (EF Core, migration, seed, loglama). Tek deploy birimi ve ortak API sözleşmesi; mikroservis yok.
 
+Backend çözüm projeleri (`src/backend/FitTrack.sln`):
+- `FitTrack.Domain`: Saf iş kuralları ve alan istisnaları (`DomainValidationException`, `UnauthorizedDomainException`, `ResourceNotFoundException`, `ResourceConflictException`).
+- `FitTrack.Application`: Kullanım senaryoları, ortak DI kaydı ve token tabanlı sahiplik sözleşmesi (`ICurrentUser`).
+- `FitTrack.Infrastructure`: Sağlık kontrolleri (`AddHealthChecks`) ve EF Core / PostgreSQL veri erişim kayıt noktası.
+- `FitTrack.Api`: ASP.NET Core Web API, `GlobalExceptionHandler` ile RFC 9110 `ProblemDetails` (`errorCode`, `traceId`) yanıt standardı, `/health` uç noktası ve `wwwroot` statik dosya sunumu.
+
 ## Veritabanı Şeması (ERD)
 ```mermaid
 erDiagram

@@ -35,7 +35,11 @@ npm --prefix src/frontend run test:ci
 Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsamalı. .NET solution test projesini de içermeli; test DB ayarları README/CI'da açıklanmalı.
 
 ## Test Sonuçları
-Henüz uygulama yazılmadı; test sayısı ve CI sonucu mevcut değil. Son gerçek koşu linki, tarih, geçen/kalan test sayısı ve hata düzeltmelerini teslim öncesi kaydedin.
+- **Faz 1 Backend İskeleti (2026-12-28, dal: `feature/phase-1-backend-skeleton`):**
+  - Çalıştırılan komutlar: `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj`
+  - Yerel sonuç: `17` test çalıştırıldı (`8` birim testi + `9` `WebApplicationFactory` entegrasyon testi / veri satırı), **`17` başarılı, `0` başarısız** (`0` derleme uyarısı).
+  - Kapsanan senaryolar: `ICurrentUser` token claim (`NameIdentifier` / `sub`) okuma ve geçersiz/eksik kimlik reddi, `DomainValidationException` alan hataları, `/health` (`200 Healthy` ve `503 Unhealthy` – `T13` altyapısı), bilinmeyen `/api/*` rotalarında `404 ProblemDetails`, `400/401/404/409` alan istisnası eşlemeleri, `[ApiController]` model doğrulama hatası ve `500` beklenmeyen hatada gizli veri sızdırmama kontrolü.
+  - Kalan işler: Kişi 1 frontend (`Vitest`) ve Kişi 3 gerçek PostgreSQL entegrasyon testleri ilgili fazlarda eklendikçe son yeşil GitHub Actions CI koşu bağlantısı buraya işlenecektir.
 
 ## Bilinen Kısıtlar
 Harici spor cihazı, sağlık değerlendirmesi ve otomatik öneri yok. Ücretsiz host kaynakları, migration ve HTTPS erken doğrulanacak. Tarayıcı / mobil uyumluluk manuel smoke test ile kontrol edilecek.

@@ -2,20 +2,32 @@
 
 ## Kullanılan YZ Araçları
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 0, dal: `feature/phase-0-prep`): Proje dokümanları ve ders ödev isterlerinin analizi, rol paylaşımının belgelere işlenmesi ve yerel ortam araç kontrolü.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 1, dal: `feature/phase-1-backend-skeleton`): Katmanlı `.NET 10` backend çözüm iskeleti (`FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, token tabanlı `ICurrentUser` sahiplik sözleşmesi, `/health` uç noktası ve `xUnit` birim/entegrasyon testlerinin geliştirilmesi.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
 ## Başarılı Prompt Örnekleri
-Aşağıdakiler başlangıç için öneri, henüz kullanılmış prompt veya elde edilmiş sonuç değildir. Gerçekleştiğinde sonuç ve PR bağlantısı ekleyin.
-1. US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.
-2. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
-3. Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
+1. **Gerçekleşen (Faz 1 – Kişi 2, dal: `feature/phase-1-backend-skeleton`):** *"Ödev isterlerini ve repodaki mimari/görev dağılımı belgelerini inceleyerek Kişi 2 (Yusuf Arda Kaya) görevlerini faz faz ilerlet."*
+   - **Sonuç:** `AGENTS.md`, `Dockerfile` ve `.github/workflows/ci.yml` yollarıyla birebir uyumlu `src/backend/FitTrack.sln` (4 katmanlı proje) ve `tests/backend/FitTrack.Tests.csproj` oluşturuldu; `400/401/404/409/500` `ProblemDetails` eşlemesi, gizli veri sızdırmayan hata yakalayıcı, `ICurrentUser` sahiplik sözleşmesi ve `/health` (`200/503`) uç noktası `17/17` geçen `xUnit` testiyle doğrulandı.
+
+İlerleyen fazlar için planlanan prompt taslakları (uygulandıkça gerçek sonuç ve PR bağlantısı eklenecektir):
+- US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.
+- Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
+- Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
 
 ## YZ Hataları ve İnsan Müdahalesi
-En az bir gerçek olay kaydedilmeli. Henüz olay kaydı yok.
-- Tarih / kişi / araç:
-- İlgili Issue ve PR:
-- Prompt ve YZ çıktısının özeti:
-- Hatanın tespiti ve kanıtı:
-- İnsan müdahalesi veya düzeltme:
-- Tekrar testi ve gerçek sonuç:
+### Olay 1: ASP.NET Core `ApiBehaviorOptions` Kayıt Sırası Nedeniyle Özel `ProblemDetails` Fabrikasının Ezilmesi
+- **Tarih / kişi / araç:** 2026-12-28 / Yusuf Arda Kaya (Kişi 2) / Antigravity
+- **İlgili Faz ve Dal:** Faz 1 – Backend İskeleti (`BE-01`), `feature/phase-1-backend-skeleton`
+- **Prompt ve YZ çıktısının özeti:** Faz 1 merkezi hata yapısı kurulurken `[ApiController]` otomatik model doğrulama hatalarının `errorCode = "validation_error"` ve `traceId` alanlarıyla dönmesi için `ProblemDetailsSetup.AddApiErrorHandling()` içinde `services.Configure<ApiBehaviorOptions>(...)` tanımlandı ve `Program.cs` içinde `builder.Services.AddControllers()` çağrısından önce kaydedildi.
+- **Hatanın tespiti ve kanıtı:** `dotnet test tests/backend/FitTrack.Tests.csproj` çalıştırıldığında `ApiSkeletonIntegrationTests.ModelStateValidationFailure_Returns400ValidationProblemDetails` testi `KeyNotFoundException` (`GetProperty("errorCode")`, `16/17` başarılı, `1` başarısız) ile hata verdi. `AddControllers()` çağrısının MVC'nin varsayılan `ApiBehaviorOptionsSetup` yapılandırmasını daha sonra devreye sokarak özel `InvalidModelStateResponseFactory` tanımını ezdiği belirlendi.
+- **İnsan müdahalesi veya düzeltme:** `ProblemDetailsSetup.cs` içinde `Configure<ApiBehaviorOptions>` yerine kayıt sırasından bağımsız çalışan `PostConfigure<ApiBehaviorOptions>` kullanıldı ve `Program.cs` içinde `AddControllers()` çağrısı `AddApiErrorHandling()` öncesine alındı.
+- **Tekrar testi ve gerçek sonuç:** `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore` (`0 Uyarı, 0 Hata`) ve `dotnet test tests/backend/FitTrack.Tests.csproj` çalıştırıldı; `17/17` testin tamamı geçti.
+
+### Olay 2: İlk Paket Sabitlemesinde Geçişli `NU1903` Güvenlik Açığı Uyarısı
+- **Tarih / kişi / araç:** 2026-12-28 / Yusuf Arda Kaya (Kişi 2) / Antigravity
+- **İlgili Faz ve Dal:** Faz 1 – Backend İskeleti (`BE-01`), `feature/phase-1-backend-skeleton`
+- **Prompt ve YZ çıktısının özeti:** `.NET 10` hedefiyle oluşturulan `FitTrack.Api.csproj` ve `FitTrack.Tests.csproj` dosyalarında paket sürümleri başlangıçta `10.0.0` olarak sabitlendi.
+- **Hatanın tespiti ve kanıtı:** `dotnet restore src/backend/FitTrack.sln` çıktısında geçişli `Microsoft.OpenApi 2.0.0` paketi için yüksek önem dereceli `NU1903` (`GHSA-v5pm-xwqc-g5wc`) uyarısı görüldü ve `dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive` ile teyit edildi.
+- **İnsan müdahalesi veya düzeltme:** Paket sürümleri güncel güvenlik yamalı `10.0.16` sürümüne yükseltildi.
+- **Tekrar testi ve gerçek sonuç:** Yeniden çalıştırılan `dotnet restore` ve `--vulnerable --include-transitive` taramasında 5 projenin tamamında `0` güvenlik açığı ve `0` uyarı doğrulandı.
