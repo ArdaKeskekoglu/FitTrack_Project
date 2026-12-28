@@ -2,7 +2,8 @@
 
 ## Kullanılan YZ Araçları
 - **Antigravity** (2026-12-28, Arda Keşkekoğlu – Faz 0, dal: `feature/phase-0-prep`): Proje dokümanları ve ders ödev isterlerinin analizi, rol paylaşımının belgelere işlenmesi ve yerel ortam araç kontrolü.
-- **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 0 – Proje Hazırlığı, dal: `feature/phase-0-ui-ux-log`): **FitTrack Frontend UI/UX ve Kullanıcı Akışları** — PRD ve mimariye uygun frontend ekranlarının, kullanıcı akışlarının ve ortak bileşenlerin belirlenmesi (11 ekran grubu, navigasyon yapısı, kullanıcı akışları, Loading/Empty/Error/Success/Validation durumları, mobil/masaüstü düzeni ve ortak bileşenler). Beş maddelik düzeltme için takip promptu sonrasında tasarım PRD kapsamına uygun şekilde netleştirildi; kod değişikliği yapılmadı (Issue/PR: henüz oluşturulmadı).
+- **Antigravity** (2026-12-28, Ömer Berat Kaygısız – Kişi 1, Faz 0 – Proje Hazırlığı, dal: `feature/phase-0-ui-ux-log`, PR #2): **FitTrack Frontend UI/UX ve Kullanıcı Akışları** — PRD ve mimariye uygun frontend ekranlarının, kullanıcı akışlarının ve ortak bileşenlerin belirlenmesi (11 ekran grubu, navigasyon yapısı, kullanıcı akışları, Loading/Empty/Error/Success/Validation durumları, mobil/masaüstü düzeni ve ortak bileşenler). Beş maddelik düzeltme için takip promptu sonrasında tasarım PRD kapsamına uygun şekilde netleştirildi; kod değişikliği yapılmadı.
+- **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 1, dal: `feature/phase-1-backend-skeleton`, PR #3): Katmanlı `.NET 10` backend çözüm iskeleti (`FitTrack.sln`), merkezi `ProblemDetails` hata yönetimi, token tabanlı `ICurrentUser` sahiplik sözleşmesi, `/health` uç noktası ve `xUnit` birim/entegrasyon testlerinin geliştirilmesi.
 
 Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
 
@@ -12,8 +13,7 @@ Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgi
 - **Tarih:** 2026-12-28
 - **Geliştirici:** Ömer Berat Kaygısız (Kişi 1)
 - **YZ aracı:** Antigravity
-- **Faz:** 0 – Proje Hazırlığı
-- **İlgili Issue/PR:** Henüz oluşturulmadı.
+- **Faz:** 0 – Proje Hazırlığı (PR #2)
 
 **Kullanılan prompt:**
 ```text
@@ -64,19 +64,41 @@ Kod yazma ve dosya değiştirme.
 
 **Sonuç:** İlk çıktı; MVP ekranlarını, rotaları, API bağlantılarını, navigasyonu, kullanıcı akışlarını, ekran durumlarını, mobil/masaüstü ihtiyaçlarını ve ortak bileşenleri belirledi. Takip promptundan sonra mobil navigasyon tüm MVP ekranlarına erişecek şekilde netleştirildi; program işlemlerinde "Arşivle" terimi tutarlı hâle getirildi; belgelerde bulunmayan parola ve DTO kuralları varsayılmaktan çıkarıldı; kayıt sonrası token davranışı backend kararı olarak bırakıldı ve kapsam PRD ile sınırlandırıldı. Kod veya proje dosyası değiştirilmedi.
 
-### Başlangıç İçin Öneri Promptları (Henüz Kullanılmadı)
-Aşağıdakiler başlangıç için öneri, henüz kullanılmış prompt veya elde edilmiş sonuç değildir. Gerçekleştiğinde sonuç ve PR bağlantısı ekleyin.
+### 2. Katmanlı `.NET 10` Backend Çözüm İskeleti ve Merkezi `ProblemDetails` Altyapısı
+- **Tarih:** 2026-12-28
+- **Geliştirici:** Yusuf Arda Kaya (Kişi 2)
+- **YZ aracı:** Antigravity
+- **Faz:** 1 – Backend İskeleti (`feature/phase-1-backend-skeleton`, PR #3)
+- **Kullanılan prompt:** *"Ödev isterlerini ve repodaki mimari/görev dağılımı belgelerini inceleyerek Kişi 2 (Yusuf Arda Kaya) görevlerini faz faz ilerlet."*
+- **Sonuç:** `AGENTS.md`, `Dockerfile` ve `.github/workflows/ci.yml` yollarıyla birebir uyumlu `src/backend/FitTrack.sln` (4 katmanlı proje) ve `tests/backend/FitTrack.Tests.csproj` oluşturuldu; `400/401/404/409/500` `ProblemDetails` eşlemesi, gizli veri sızdırmayan hata yakalayıcı, `ICurrentUser` sahiplik sözleşmesi ve `/health` (`200/503`) uç noktası `17/17` geçen `xUnit` testiyle doğrulandı.
+
+### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
 1. US-03 için Program oluşturma API'sini mimariye uygun geliştir; boş isim, bilinmeyen egzersiz ve sahiplik için test yaz.
 2. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
 3. Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
 
 ## YZ Hataları ve İnsan Müdahalesi
-En az bir gerçek olay kaydedilmelidir.
 
 ### 1. İlk frontend tasarım çıktısındaki belirsizlik ve belge dışı varsayımlar
 - **Tarih / kişi / araç:** 2026-12-28 / Ömer Berat Kaygısız / Antigravity
-- **İlgili Issue ve PR:** Henüz oluşturulmadı.
+- **İlgili Issue ve PR:** PR #2 (`feature/phase-0-ui-ux-log`)
 - **Prompt ve YZ çıktısının özeti:** Frontend ekranları ve kullanıcı akışları için yukarıdaki prompt kullanıldı. İlk çıktı mobil navigasyonda tüm MVP ekranlarına erişimi kesinleştirmedi; program işlemlerinde "Sil / Arşivle" ifadelerini birlikte kullandı; belgelerde tanımlanmayan parola ve DTO ayrıntıları hakkında varsayımlar içerdi; kayıt sonrası token davranışı için kesinleşmemiş alternatifler sundu ve bazı ekran ayrıntılarını PRD kapsamının ötesinde genişletti.
 - **Hatanın tespiti ve kanıtı:** İlk çıktı PRD ve mimari belgeleriyle karşılaştırılarak incelendi. Beş konu takip promptunda açıkça belirtilerek düzeltilmesi istendi. İlk çıktı ve düzeltilmiş çıktı bu çalışma kaydının dayanağıdır.
-- **İnsan müdahalesi veya düzeltme:** İlk çıktıyı PRD ve mimari belgeleriyle karşılaştırdım. Mobil navigasyonda tüm MVP ekranlarına erişimin açıkça tanımlanmadığını, program işlemlerinde "Sil / Arşivle" ifadelerinin birlikte kullanıldığını ve belgelerde bulunmayan parola ve DTO kuralları hakkında varsayımlar yapıldığını gördüm. Ayrıca kayıt sonrası token davranışının backend ekibiyle netleştirilmesi gerektiğini ve bazı ekran ayrıntılarının MVP kapsamını genişletebileceğini belirledim. Bu beş konuyu takip promptuyla Antigravity'ye ilettim. Gelen düzeltilmiş çıktıda mobil navigasyon ve arşivleme adlandırması netleştirildi; belgelerde tanımlanmayan kuralların backend ekibine bırakılması ve PRD kapsamına bağlı kalınması sağlandı.
+- **İnsan müdahalesi veya düzeltme:** İlk çıktıyı PRD ve mimari belgeleriyle karşılaştırdım. Mobil navigasyonda tüm MVP ekranlarına erişimin açıkça tanımlanmadığını, program işlemlerinde "Sil / Arşivle" ifadelerinin birlikte kullanıldığını ve belgelerde tanımlanmayan parola ve DTO kuralları hakkında varsayımlar yapıldığını gördüm. Ayrıca kayıt sonrası token davranışının backend ekibiyle netleştirilmesi gerektiğini ve bazı ekran ayrıntılarının MVP kapsamını genişletebileceğini belirledim. Bu beş konuyu takip promptuyla Antigravity'ye ilettim. Gelen düzeltilmiş çıktıda mobil navigasyon ve arşivleme adlandırması netleştirildi; belgelerde tanımlanmayan kuralların backend ekibine bırakılması ve PRD kapsamına bağlı kalınması sağlandı.
 - **Tekrar testi ve gerçek sonuç:** Düzeltilmiş çıktı beş maddeye göre yeniden incelendi ve istenen netleştirmeleri içerdiği görüldü. Kod yazılmadığı için otomatik test çalıştırılmadı.
+
+### 2. ASP.NET Core `ApiBehaviorOptions` Kayıt Sırası Nedeniyle Özel `ProblemDetails` Fabrikasının Ezilmesi
+- **Tarih / kişi / araç:** 2026-12-28 / Yusuf Arda Kaya (Kişi 2) / Antigravity
+- **İlgili Faz ve PR:** Faz 1 – Backend İskeleti (`BE-01`), PR #3 (`feature/phase-1-backend-skeleton`)
+- **Prompt ve YZ çıktısının özeti:** Faz 1 merkezi hata yapısı kurulurken `[ApiController]` otomatik model doğrulama hatalarının `errorCode = "validation_error"` ve `traceId` alanlarıyla dönmesi için `ProblemDetailsSetup.AddApiErrorHandling()` içinde `services.Configure<ApiBehaviorOptions>(...)` tanımlandı ve `Program.cs` içinde `builder.Services.AddControllers()` çağrısından önce kaydedildi.
+- **Hatanın tespiti ve kanıtı:** `dotnet test tests/backend/FitTrack.Tests.csproj` çalıştırıldığında `ApiSkeletonIntegrationTests.ModelStateValidationFailure_Returns400ValidationProblemDetails` testi `KeyNotFoundException` (`GetProperty("errorCode")`, `16/17` başarılı, `1` başarısız) ile hata verdi. `AddControllers()` çağrısının MVC'nin varsayılan `ApiBehaviorOptionsSetup` yapılandırmasını daha sonra devreye sokarak özel `InvalidModelStateResponseFactory` tanımını ezdiği belirlendi.
+- **İnsan müdahalesi veya düzeltme:** `ProblemDetailsSetup.cs` içinde `Configure<ApiBehaviorOptions>` yerine kayıt sırasından bağımsız çalışan `PostConfigure<ApiBehaviorOptions>` kullanıldı ve `Program.cs` içinde `AddControllers()` çağrısı `AddApiErrorHandling()` öncesine alındı.
+- **Tekrar testi ve gerçek sonuç:** `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore` (`0 Uyarı, 0 Hata`) ve `dotnet test tests/backend/FitTrack.Tests.csproj` çalıştırıldı; `17/17` testin tamamı geçti.
+
+### 3. İlk Paket Sabitlemesinde Geçişli `NU1903` Güvenlik Açığı Uyarısı
+- **Tarih / kişi / araç:** 2026-12-28 / Yusuf Arda Kaya (Kişi 2) / Antigravity
+- **İlgili Faz ve PR:** Faz 1 – Backend İskeleti (`BE-01`), PR #3 (`feature/phase-1-backend-skeleton`)
+- **Prompt ve YZ çıktısının özeti:** `.NET 10` hedefiyle oluşturulan `FitTrack.Api.csproj` ve `FitTrack.Tests.csproj` dosyalarında paket sürümleri başlangıçta `10.0.0` olarak sabitlendi.
+- **Hatanın tespiti ve kanıtı:** `dotnet restore src/backend/FitTrack.sln` çıktısında geçişli `Microsoft.OpenApi 2.0.0` paketi için yüksek önem dereceli `NU1903` (`GHSA-v5pm-xwqc-g5wc`) uyarısı görüldü ve `dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive` ile teyit edildi.
+- **İnsan müdahalesi veya düzeltme:** Paket sürümleri güncel güvenlik yamalı `10.0.16` sürümüne yükseltildi.
+- **Tekrar testi ve gerçek sonuç:** Yeniden çalıştırılan `dotnet restore` ve `--vulnerable --include-transitive` taramasında 5 projenin tamamında `0` güvenlik açığı ve `0` uyarı doğrulandı.
