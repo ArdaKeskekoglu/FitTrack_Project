@@ -38,9 +38,19 @@ dotnet test tests/backend/FitTrack.Tests.csproj
 
 ## Kurulum ve Çalıştırma
 Kaynak kod ve bağımlılık kilit dosyaları hazırlandıktan sonra:
-1. .env.example dosyasını .env olarak kopyalayın; sadece yerel geliştirme için rastgele güçlü değerler girin.
+1. `.env.example` dosyasını `.env` olarak kopyalayın; sadece yerel geliştirme için rastgele güçlü değerler girin.
 2. Docker Desktop çalışırken proje kökünde `docker compose up --build` çalıştırın.
-3. http://localhost:8080 adresini açın; /health kontrolü yapın.
+3. http://localhost:8080 adresini açın; `/health` kontrolü yapın (`200 OK` ve `database: Healthy`).
 4. Kapatmak için `docker compose down` kullanın.
-Veritabanı migration stratejisi ve örnek veri yükleme komutları uygulama aşamasında doğrulanıp buraya yazılmalıdır.
+
+### Veritabanı Migration Stratejisi (EF Core + PostgreSQL)
+- İlk şema migration'ı (`InitialSchema`) `src/backend/FitTrack.Infrastructure/Persistence/Migrations/` altında yer alır ve tüm migration'lar Kişi 3 koordinasyonunda üretilir.
+- Uygulama PostgreSQL bağlantısıyla başladığında (`Database:AutoMigrate=true`, `Testing` dışı ortamlarda) bekleyen migration'ları otomatik uygular.
+- Yeni migration eklemek veya elle uygulamak için:
+```bash
+dotnet tool restore
+dotnet ef migrations add <MigrationAdi> --project src/backend/FitTrack.Infrastructure/FitTrack.Infrastructure.csproj --startup-project src/backend/FitTrack.Infrastructure/FitTrack.Infrastructure.csproj --output-dir Persistence/Migrations
+dotnet ef database update --project src/backend/FitTrack.Infrastructure/FitTrack.Infrastructure.csproj --startup-project src/backend/FitTrack.Infrastructure/FitTrack.Infrastructure.csproj
+```
+- Entegrasyon testleri `ConnectionStrings__Test` tanımlıysa gerçek PostgreSQL veritabanına `MigrateAsync()` uygular; tanımlı değilse yerel hızlı doğrulama için bellek içi SQLite kullanır.
 Üretimde HTTPS ve kalıcı PostgreSQL bağlantısı gerekir; canlı platform ve ücretsiz kaynak limitleri erken doğrulanacaktır.

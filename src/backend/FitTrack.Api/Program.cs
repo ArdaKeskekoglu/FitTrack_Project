@@ -4,6 +4,7 @@ using FitTrack.Api.Security;
 using FitTrack.Application;
 using FitTrack.Application.Common.Security;
 using FitTrack.Infrastructure;
+using FitTrack.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,11 @@ builder.Services.AddApiErrorHandling();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await app.Services.ApplyFitTrackMigrationsAsync(app.Configuration);
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
