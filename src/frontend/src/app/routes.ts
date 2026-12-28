@@ -136,8 +136,31 @@ export const MOBILE_DRAWER_NAV_ITEMS: RouteDefinition[] = [
   ROUTE_DEFINITIONS['/profile'],
 ];
 
+function stripQuery(pathname: string): string {
+  const pathOnly = pathname.split('?')[0] ?? '/';
+  return pathOnly.length > 1 ? pathOnly.replace(/\/+$/, '') : '/';
+}
+
+export function matchProgramEditPath(pathname: string): string | null {
+  const normalized = stripQuery(pathname);
+  const match = /^\/programs\/([^/]+)\/edit$/.exec(normalized);
+  if (!match) {
+    return null;
+  }
+  return decodeURIComponent(match[1]);
+}
+
 export function resolveRoute(pathname: string): RouteDefinition {
-  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
+  const normalized = stripQuery(pathname);
+  if (matchProgramEditPath(normalized)) {
+    return {
+      path: '/programs',
+      label: 'Programlar',
+      title: 'Program Düzenle',
+      description: 'Mevcut programı güncelle.',
+      targetPhase: 'Faz 4',
+    };
+  }
   if (normalized in ROUTE_DEFINITIONS) {
     return ROUTE_DEFINITIONS[normalized as AppRoutePath];
   }

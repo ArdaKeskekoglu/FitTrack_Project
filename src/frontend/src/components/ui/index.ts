@@ -10,3 +10,7 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorBanner, type ErrorBannerProps } from './ErrorBanner';
 export { SuccessBanner, type SuccessBannerProps } from './SuccessBanner';
 export { Modal, type ModalProps } from './Modal';
+export {
+  ConfirmDialog,
+  type ConfirmDialogProps,
+} from './ConfirmDialog';
