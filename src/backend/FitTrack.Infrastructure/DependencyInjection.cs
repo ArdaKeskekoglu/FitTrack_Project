@@ -127,7 +127,8 @@ public static class DependencyInjection
                 });
 
         services.AddAuthorization();
-        services.AddHealthChecks();
+        services.AddHealthChecks()
+            .AddCheck<DatabaseHealthCheck>("database");
 
         return services;
     }

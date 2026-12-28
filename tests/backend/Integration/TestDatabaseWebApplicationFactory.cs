@@ -32,6 +32,12 @@ public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Pr
     {
         using var scope = Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<FitTrackDbContext>();
+        if (dbContext.Database.IsNpgsql())
+        {
+            await dbContext.Database.MigrateAsync();
+            return;
+        }
+
         await dbContext.Database.EnsureCreatedAsync();
     }
 
