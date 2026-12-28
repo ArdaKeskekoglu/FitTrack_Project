@@ -128,6 +128,14 @@ Program yönetimi DTO ve iş kuralları sözleşmesi (Faz 4'te kesinleştirildi)
 - `POST /api/programs` (`201 Created`) ve `PUT /api/programs/{id}` (`200 OK`): İstek `{ name, exerciseIds }`. `name` kırpılmış `1–100` karakter olmalı; `exerciseIds` boş olamaz ve aynı egzersiz tekrarlanamaz (`400 Bad Request`). Bilinmeyen veya başkasına ait özel egzersiz `404 Not Found` ile reddedilir.
 - `GET / PUT / DELETE /api/programs/{id}`: Yalnızca program sahibi erişebilir; bulunmayan, arşivlenmiş veya başka kullanıcıya ait programlar `404 Not Found` döndürür. `DELETE /api/programs/{id}` (`204 No Content`) soft-delete (`IsArchived = true`) uygular; programa bağlı bugünkü veya gelecekteki `Planned` durumunda takvim planı varsa `409 Conflict` ile engellenir ve geçmiş plan kayıtları korunur.
 
+Plan ve aktivite kaydı DTO ve iş kuralları sözleşmesi (Kişi 3 – Faz 5'te kesinleştirildi):
+- `GET /api/plans?from=&to=`: Düz `PlanDto[]` (`{ id, programId, programName, plannedDate, status }`) dizisi döndürür; `from` ve `to` iki uç dahildir (`from > to` için `400`).
+- `POST /api/plans` (`201 Created`): İstek `{ programId, plannedDate }`. Arşivlenmemiş ve oturum sahibine ait program için `Planned` durumunda plan oluşturur (`404` bulunmayan/arşivlenmiş/başkasına ait program). Plan tarihi geçmiş, bugün veya gelecek olabilir.
+- `POST /api/plans/{id}/cancel` (`200 OK`): Yalnızca `Planned` durumundaki planı `Cancelled` yapar (`Completed` veya zaten `Cancelled` ise `409 Conflict`, başka kullanıcı/bulunmayan için `404`).
+- `GET /api/activities?from=&to=`: Düz `ActivityDto[]` (`{ id, planId, activityDate, titleSnapshot, notes, items: [{ id, exerciseId, exerciseNameSnapshot, categorySnapshot, sets, repetitions, sortOrder }] }`) dizisi döndürür; iki uç dahil tarih filtresi (`from > to` için `400`).
+- `POST /api/activities` (`201 Created`) ve `PUT /api/activities/{id}` (`200 OK`): `title` kırpılmış `1–120` karakter, `notes` isteğe bağlı `0–1000` karakter, `activityDate` gelecekte olamaz (`400`), en az 1 geçerli erişilebilir egzersiz zorunludur, `sets` ve `repetitions` boş bırakılabilir veya pozitif tam sayıdır. Planlı aktivite oluşturulduğunda bağlı plan transaction içinde atomik olarak `Completed` olur; aynı plan için ikinci aktivite veya iptal edilmiş plan `409 Conflict` ile engellenir (nullable unique `PlanId` index + transaction).
+- `DELETE /api/activities/{id}` (`204 No Content`): Aktiviteyi siler ve bağlı `Completed` plan varsa transaction içinde tekrar `Planned` durumuna döndürür.
+
 ## Mimari Kararlar (ADR)
 ### ADR-01: Katmanlı monolit
 - Bağlam: 3 kişi ve 4–5 hafta; koordinasyon ve deployment basit kalmalı.

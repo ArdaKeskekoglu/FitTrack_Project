@@ -1,3 +1,4 @@
+using FitTrack.Domain.Activities;
 using FitTrack.Domain.Exercises;
 using FitTrack.Domain.Plans;
 using FitTrack.Domain.Programs;
@@ -25,6 +26,10 @@ public sealed class FitTrackDbContext
     public DbSet<ProgramExercise> ProgramExercises => Set<ProgramExercise>();
 
     public DbSet<Plan> Plans => Set<Plan>();
+
+    public DbSet<Activity> Activities => Set<Activity>();
+
+    public DbSet<ActivityItem> ActivityItems => Set<ActivityItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
