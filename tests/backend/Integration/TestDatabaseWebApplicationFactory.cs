@@ -25,6 +25,7 @@ public sealed class ControllableTimeProvider : TimeProvider
 public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string EphemeralTestJwtSecret = "ephemeral-integration-test-jwt-secret-key-min-32-bytes";
+    private readonly string _isolatedPostgresDatabaseName = $"fittrack_test_{Guid.NewGuid():N}";
     private SqliteConnection? _sqliteConnection;
     private string? _isolatedPostgresConnectionString;
 
@@ -88,7 +89,7 @@ public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Pr
             {
                 var connectionBuilder = new NpgsqlConnectionStringBuilder(externalPostgresTestConnection)
                 {
-                    Database = $"fittrack_test_{Guid.NewGuid():N}"
+                    Database = _isolatedPostgresDatabaseName
                 };
 
                 _isolatedPostgresConnectionString = connectionBuilder.ConnectionString;
@@ -98,8 +99,11 @@ public sealed class TestDatabaseWebApplicationFactory : WebApplicationFactory<Pr
                 return;
             }
 
-            _sqliteConnection = new SqliteConnection("DataSource=:memory:");
-            _sqliteConnection.Open();
+            if (_sqliteConnection is null)
+            {
+                _sqliteConnection = new SqliteConnection("DataSource=:memory:");
+                _sqliteConnection.Open();
+            }
 
             services.AddDbContext<FitTrackDbContext>(options =>
                 options.UseSqlite(_sqliteConnection));
