@@ -101,6 +101,10 @@ Frontend testleri tests/frontend altında bulunur; Vitest config bu dizini kapsa
   - Çalıştırılan komutlar: `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
   - Yerel sonuç: Toplam **`81` test çalıştırıldı, `81` başarılı, `0` başarısız** (`0` derleme uyarısı).
   - Kapsanan yeni senaryolar (`OPS-02`): Standart Npgsql bağlantı dizisi korunumu, bulut `postgresql://` ve `postgres://` URI'larının (`sslmode`, özel port ve URL-encoded parola dahil) dönüştürülmesi ve boş/null bağlantı yönetimi; Render/Neon ters vekil `X-Forwarded-For`/`X-Forwarded-Proto` yapılandırması.
+- **Faz 5 (Kişi 2) Modüller Arası API İncelemesi ve Entegrasyon Test Desteği (2026-12-28, dal: `feature/phase-5-api-review-tests`):**
+  - Çalıştırılan komutlar: `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore`, `dotnet list src/backend/FitTrack.sln package --vulnerable --include-transitive`, `dotnet test tests/backend/FitTrack.Tests.csproj --no-build`
+  - Yerel sonuç: Toplam **`84` test çalıştırıldı, `84` başarılı, `0` başarısız** (`0` derleme uyarısı, `0` güvenlik açığı).
+  - Kapsanan yeni senaryolar (`US-04`, `T04`, `T08`, `T09`, `T11`): Program güncellendikten ve arşivlendikten sonra geçmiş plan `ProgramName`, aktivite `TitleSnapshot`/`ExerciseNameSnapshot`/`CategorySnapshot` ve `GET /api/stats` kategori dağılımının bozulmadan korunması ve arşivli programa yeni plan eklenmesinin `404` ile reddedilmesi; program arşivlendikten sonra geçmiş bağlı aktivite silindiğinde planın `Planned` yerine `Cancelled` durumuna geçmesi; özel egzersiz ve plan sahipliğinin `POST/PUT /api/activities` ve `/api/plans` uç noktalarında korunması ile veritabanı erişimi öncesi ön doğrulamanın (`400 ValidationProblemDetails`) tüm hatalı alanları tek seferde döndürmesi.
 
 
 
