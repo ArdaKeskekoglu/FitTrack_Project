@@ -19,6 +19,30 @@ export function requiredField(
 }
 
 /**
+ * E-posta biçimi kontrolü (backend AuthInputValidator ile uyumlu temel biçim ve <= 256 karakter).
+ */
+export function isValidEmailFormat(email: string): boolean {
+  const trimmed = email.trim();
+  if (!trimmed || trimmed.length > 256 || /\s/.test(trimmed)) {
+    return false;
+  }
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0 || trimmed.indexOf('@', atIndex + 1) !== -1) {
+    return false;
+  }
+  const domain = trimmed.slice(atIndex + 1);
+  const dotIndex = domain.indexOf('.');
+  return dotIndex > 0 && dotIndex < domain.length - 1;
+}
+
+export function emailField(
+  message = 'Geçerli bir e-posta adresi giriniz.',
+): FieldValidator<string> {
+  return (value: string) =>
+    isValidEmailFormat(value) ? undefined : message;
+}
+
+/**
  * Birden fazla alan kuralını çalıştırıp standart alan-hata haritası döndürür.
  */
 export function validateFields<TValues extends Record<string, string>>(
