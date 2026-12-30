@@ -21,9 +21,8 @@
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 6, dal: `feature/phase-6-authz-negative-regression`): JWT algoritma sabitlemesi (`ValidAlgorithms = [HmacSha256]`), `403 ProblemDetails` hata kodu eşlemesi ve tüm korunan 19 API uç noktası genelinde yetkisiz erişim (`401`), sahte JWT vektörleri, sahte `userId`/`ownerId` enjeksiyonu, IDOR varlık maskelemesi (`404`) ve sınır değer negatif regresyon test paketinin (`107/107`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 7, dal: `feature/phase-7-backend-security-ci`): HTTP güvenlik başlıkları (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `/api` ve `/health` için `Cache-Control: no-store`), `/api/auth/*` için yapılandırılabilir hız sınırlama (`AddRateLimiter` → `429 ProblemDetails` + `Retry-After`), Kestrel sunucu başlığı gizleme ve gövde sınırı (`256 KB`), `Directory.Build.props` (`TreatWarningsAsErrors`, `NuGetAudit`) + `ci.yml` backend güvenlik kapısı ve entegrasyon testlerinin (`110/110`) geliştirilmesi.
 - **Antigravity** (2026-12-28, Yusuf Arda Kaya – Faz 8, dal: `feature/phase-8-docs-submission`): `README.md`, `docs/02_ARCHITECTURE.md` (`ADR-05` ve kesinleşen API/güvenlik kuralları), `docs/04_TEST_REPORT.md`, `docs/07_TESLIM_KONTROL.md` ve `SUBMISSION.json` teslim öncesi denetimi ile zorunlu depo yapısı / `docs/01–04` başlıkları / `SUBMISSION.json` şema sözleşmesini otomatik koruyan `SubmissionAndDocsContractTests` (`113/113`) birim testlerinin eklenmesi.
-
-
-Diğer ekip üyeleri kendi kullandıkları araç, tarih, amaç ve Issue/PR bilgilerini geliştirmeler ilerledikçe buraya eklemelidir.
+- **Antigravity** (2026-12-29, Ömer Berat Kaygısız – Kişi 1, Faz 7 – Profil Ekranı Frontend, dal: `feature/phase-7-frontend-profile`, PR #24): `ProfilePage` (`/profile`), `GET/PATCH /api/me` entegrasyonuyla görünen ad güncelleme ve salt okunur e-posta görünümü ile `Profile.test.tsx` (`71/71`) birim/entegrasyon testlerinin eklenmesi.
+- **Antigravity** (2026-12-29, Ömer Berat Kaygısız – Kişi 1, Tasarım Yenileme, dal: `feature/aqua-pearl-ui-redesign`, PR #25): Merkezi tasarım tokenları üzerinden tüm MVP ekranlarının, navigasyon kabuğunun ve ortak bileşenlerin iş mantığına dokunulmadan **Aqua Pearl & Champagne** tasarım sistemine taşınması (`38` dosya, `lint` `0` hata/`0` uyarı, `build` ve `71/71` `Vitest` testi).
 
 ## Başarılı Prompt Örnekleri
 
@@ -167,9 +166,21 @@ Kod yazma ve dosya değiştirme.
 - **Kullanılan prompt:** Faz 6 Dashboard, Geçmiş ve Responsive Tasarım görev promptu (`/` Dashboard, `/history` listeleme/filtreleme/detay/düzenleme/silme, `/activities/:id/edit`, `/stats` kategori dağılımı ve kayıt adetleri, `DateRangeFilter`, responsive kontrol ve `Vitest` testleri).
 - **Sonuç:** `origin/main` üzerindeki `StatsController` / `StatsDtos` ve `ActivitiesController` sözleşmeleri doğrulanarak `DashboardPage`, `HistoryPage`, `StatsPage`, `DateRangeFilter`, `statsApi.ts` ve `ActivityLogPage` düzenleme modu oluşturuldu. İlk test koşusunda `AppShell.test.tsx` içinde `'Kayıtlı Programlar'` metninin hem özet kartında hem bölüm başlığında yer alması nedeniyle oluşan çoklu eşleşme ve `act(...)` uyarıları heading rolü sorgusu ve `findByRole` beklemesiyle giderildi; `lint` (`0` hata/`0` uyarı), `build` (`73` modül) ve `test:ci` (`7` dosya, `64/64` başarılı) doğrulandı.
 
-### Başlangıç İçin Öneri Promptları (İlerleyen Fazlar İçin)
-1. Egzersiz arama ekranını mevcut API'ye bağla ve yükleniyor/boş/hata durumlarını test et.
-2. Planlı aktivite kayıtlarında tekil plan ilişkisi ve transaction ile çift kayıt oluşmasını engelle; entegrasyon testi yaz.
+### 13. Frontend Profil Ekranı (`GET/PATCH /api/me`) ve Test Paketi
+- **Tarih:** 2026-12-29
+- **Geliştirici:** Ömer Berat Kaygısız (Kişi 1)
+- **YZ aracı:** Antigravity
+- **Faz:** 7 – Kalite ve Canlı (`feature/phase-7-frontend-profile`, PR #24, commit `ea53d5c`)
+- **Kullanılan prompt:** `"/profile ekranını tamamlayalım"`
+- **Sonuç:** `ProfilePage` (`/profile`), `PATCH /api/me` görünen ad güncelleme akışı, salt okunur e-posta gösterimi, form doğrulama/hata/başarı durumları ve `Profile.test.tsx` eklendi; `lint` (`0` hata/`0` uyarı), `build` ve `test:ci` (`8` dosya, `71/71` başarılı) doğrulandı.
+
+### 14. Aqua Pearl & Champagne Tasarım Sistemi ve Tüm MVP Ekranlarının Görsel Yenilemesi
+- **Tarih:** 2026-12-29
+- **Geliştirici:** Ömer Berat Kaygısız (Kişi 1)
+- **YZ aracı:** Antigravity
+- **Faz:** 7 – UI İyileştirme (`feature/aqua-pearl-ui-redesign`, PR #25, commit `a4030d1`)
+- **Kullanılan prompt:** Mevcut React, TypeScript, Tailwind CSS ve Vite altyapısı ile API/kimlik/routing/iş mantığı korunarak tüm MVP ekranlarının ve ortak bileşenlerin merkezi renk tokenlarıyla **Aqua Pearl & Champagne** kimliğine (`#F4F8F8`, `#E7F2F8`, `#D5EFE7`, `#38C6BB`, `#159F9B`, `#116F70`, `#C7A66B`, `#30494C`) taşınması.
+- **Sonuç:** Yeni bağımlılık eklemeden ve hiçbir iş kuralını değiştirmeden `38` frontend dosyasında ortak yüzey, buton, kart, navigasyon ve form tasarımı yenilendi; `lint` (`0` hata/`0` uyarı), `tsc -b && vite build` ve `test:ci` (`8` dosya, `71/71` başarılı) geçti ve canlı Render ortamında doğrulandı.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
@@ -236,3 +247,11 @@ Kod yazma ve dosya değiştirme.
 - **Hatanın tespiti ve kanıtı:** `dotnet test tests/backend/FitTrack.Tests.csproj --no-build` çalıştırıldığında `109/110` test geçti, ancak `ErrorResponses_NeverExposeConfiguredJwtSecretOrPasswords` testi `Expected: InternalServerError, Actual: NotFound` ile başarısız oldu (`TestErrorsController` rotasındaki alt çizgili `api/_test-errors` öneki ve test derlemesi `AddApplicationPart` kaydının eksik olduğu tespit edildi).
 - **İnsan müdahalesi veya düzeltme:** `TestErrorsController.cs` incelenerek özel test fabrikasına `services.AddControllers().AddApplicationPart(typeof(TestErrorsController).Assembly)` eklendi ve istek yolu gerçek `/api/_test-errors/unhandled` rotasına düzeltildi.
 - **Tekrar testi ve gerçek sonuç:** `dotnet format src/backend/FitTrack.sln --verify-no-changes --no-restore`, `dotnet build src/backend/FitTrack.sln --no-restore` (`0 Uyarı, 0 Hata`) ve `dotnet test tests/backend/FitTrack.Tests.csproj --no-build` çalıştırıldı; `110/110` testin tamamı geçti.
+
+### 9. İlk UI Yenileme İterasyonlarında Sidebar Kontrastı ve Renk Uyumu Sorunu
+- **Tarih / kişi / araç:** 2026-12-29 / Ömer Berat Kaygısız (Kişi 1) / Antigravity
+- **İlgili Faz ve PR:** Tasarım Yenileme, PR #25 (`feature/aqua-pearl-ui-redesign`, commit `a4030d1`)
+- **Prompt ve YZ çıktısının özeti:** İlk görsel yenileme denemelerinde (*Botanical Luxury* ve *Luminous Emerald*) koyu zümrüt sidebar ile açık fildişi içerik alanı birlikte uygulandı; ancak üretilen CSS sınıflarında sidebar menü yazıları ve ikonları düşük kontrastlı kaldı ve iki yüzey arasında sert bir renk geçişi oluştu.
+- **Hatanın tespiti ve kanıtı:** Uygulama tarayıcıda gerçek ekran üzerinden incelendiğinde sidebar metin ve ikonlarının zor okunduğu, ayrıca eski tema renklerinin bazı bileşenlerde kalmaya devam ettiği tespit edildi.
+- **İnsan müdahalesi veya düzeltme:** Gerçek ekran değerlendirmesi sonrası takip promptlarıyla önce kontrast düzeltildi, ardından koyu sidebar yaklaşımından vazgeçilerek tüm tasarım tokenları aydınlık ve yüksek kontrastlı **Aqua Pearl & Champagne** paletine taşındı; eski yeşil aksiyon renkleri temizlendi ve kart/sidebar hiyerarşisi sadeleştirildi.
+- **Tekrar testi ve gerçek sonuç:** `npm --prefix src/frontend run lint` (`0` hata/`0` uyarı), `npm --prefix src/frontend run build` ve `npm --prefix src/frontend run test:ci` (`8` dosya, `71/71` başarılı) doğrulandı; canlı Render dağıtımı üzerinde tüm ekranların okunabilirliği teyit edildi.

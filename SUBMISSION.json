@@ -4,11 +4,11 @@
   "health_endpoint": "https://fittrack-project-2us0.onrender.com/health",
   "repo_url": "https://github.com/ArdaKeskekoglu/FitTrack_Project",
   "ci_run_url": "https://github.com/ArdaKeskekoglu/FitTrack_Project/actions/runs/52373602624",
-  "demo_video_url": "",
+  "demo_video_url": "https://youtu.be/0Gctp9d5EYs",
   "demo_timestamps": {
-    "live_product_walkthrough": "",
-    "core_logic_and_error_case": "",
-    "ci_cd_and_ai_workflow": ""
+    "live_product_walkthrough": "00:00-01:35",
+    "core_logic_and_error_case": "01:35-02:05",
+    "ci_cd_and_ai_workflow": "02:05-03:07"
   },
   "tech_stack": [
     "React",

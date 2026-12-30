@@ -10,8 +10,8 @@ Kaynak: YZ_Destekli_Yazilim_Gelistirme_Proje_Odevi(2).ipynb. Konu/teknoloji serb
 - [x] Her push ve PR'da çalışan gerçek CI; son koşu yeşil.
 - [x] Gizli bilgi yok, .env.example var, .env gitignore içinde.
 - [x] /health ve temel hata loglama.
-- [ ] Canlı uygulama başka bilgisayardan HTTPS üzerinden açılır; demo verileri var.
-- [ ] 3–5 dakikalık liste dışı veya herkese açık YouTube videosu.
+- [x] Canlı uygulama başka bilgisayardan HTTPS üzerinden açılır; demo verileri var.
+- [x] 3–5 dakikalık liste dışı veya herkese açık YouTube videosu.
 - [ ] SUBMISSION.json gerçek linkler ve video zaman damgalarıyla tamamlandı.
 - [ ] repo_bundle.txt ve git_history.txt dolu ve gizli bilgi içermiyor.
 - [ ] Ekip adına tek kişi EkipAdi_Teslim.zip dosyasını teslim eder.
